@@ -15,6 +15,7 @@ Item {
         id: frost
         anchors.fill: parent
         readonly property string picture: Look.still(Screen.name)
+        readonly property var filter: Look.filter(Screen.name)
         active: card.shown && Look.blur > 0 && picture !== ""
         sourceComponent: Item {
             id: glass
@@ -38,6 +39,7 @@ Item {
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                 }
+                Rectangle { anchors.fill: parent; color: "black"; opacity: Math.max(0, -frost.filter.contrast) }
             }
             MultiEffect {
                 id: soft
@@ -50,7 +52,8 @@ Item {
                 blurEnabled: true
                 blur: Look.blur / 100
                 blurMax: 64
-                saturation: 0.15
+                brightness: frost.filter.brightness
+                saturation: 0.15 + frost.filter.saturation
             }
             ShaderEffectSource { id: cut; width: card.width; height: card.height; sourceItem: soft; sourceRect: Qt.rect(glass.rim, glass.rim, card.width, card.height); visible: false }
             Kirigami.ShadowedTexture { anchors.fill: parent; source: cut; radius: card.corners; color: "transparent" }

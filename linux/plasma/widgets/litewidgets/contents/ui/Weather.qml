@@ -41,8 +41,8 @@ Card {
             anchors { right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
             spacing: 2
             Ink { anchors.right: parent.right; width: Math.min(implicitWidth, 100); elide: Text.ElideRight; text: card.cfg.town; font { pixelSize: 17; weight: Font.DemiBold } }
-            Ink { anchors.right: parent.right; text: card.sky ? Lib.skyNames[card.sky] : ""; opacity: 0.85 }
-            Ink { anchors.right: parent.right; text: card.now ? "Feels " + card.degrees(card.now.apparent_temperature) : ""; opacity: 0.85 }
+            Ink { anchors.right: parent.right; text: card.sky ? Lib.skyNames[card.sky] : ""; opacity: 0.95 }
+            Ink { anchors.right: parent.right; text: card.now ? "Feels " + card.degrees(card.now.apparent_temperature) : ""; opacity: 0.95 }
         }
     }
     Row {
@@ -55,9 +55,9 @@ Card {
                 required property var modelData
                 width: 60
                 spacing: 3
-                Ink { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.locale().toString(one.modelData.date, "ddd"); opacity: 0.85; font { pixelSize: 13; weight: Font.Medium } }
+                Ink { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.locale().toString(one.modelData.date, "ddd"); opacity: 0.95; font { pixelSize: 14; weight: Font.DemiBold } }
                 Kirigami.Icon { anchors.horizontalCenter: parent.horizontalCenter; width: 32; height: 32; roundToIconSize: false; source: Lib.icon(one.modelData.sky, true) }
-                Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.degrees(one.modelData.high) + " " + card.degrees(one.modelData.low); font { pixelSize: 13; weight: Font.Medium } }
+                Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.degrees(one.modelData.high) + " " + card.degrees(one.modelData.low); font { pixelSize: 14; weight: Font.DemiBold } }
             }
         }
     }

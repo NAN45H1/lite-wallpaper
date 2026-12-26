@@ -15,13 +15,13 @@ Card {
         anchors.centerIn: parent
         spacing: 4
         Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.day("dddd"); color: Look.accent; font { pixelSize: 88; weight: Font.DemiBold; letterSpacing: -2 } }
-        Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.day("d MMMM") + "  ·  " + card.time; font { pixelSize: 26; weight: Font.Medium } }
+        Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.day("d MMMM") + "  ·  " + card.time; font { pixelSize: 28; weight: Font.DemiBold } }
     }
     Column {
         visible: card.style === "time"
         anchors.centerIn: parent
         spacing: -8
-        Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.day("dddd, d MMMM"); font { pixelSize: 24; weight: Font.Medium } }
+        Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.day("dddd, d MMMM"); font { pixelSize: 26; weight: Font.DemiBold } }
         Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.time; color: Look.accent; font { pixelSize: 128; weight: Font.DemiBold; letterSpacing: -4; features: { "tnum": 1 } } }
     }
     Row {

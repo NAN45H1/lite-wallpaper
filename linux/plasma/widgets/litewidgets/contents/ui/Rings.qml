@@ -25,7 +25,7 @@ Card {
                     ShapePath { strokeColor: Look.accent; strokeWidth: 9; fillColor: "transparent"; capStyle: ShapePath.RoundCap; PathAngleArc { centerX: 44; centerY: 44; radiusX: 39; radiusY: 39; startAngle: -90; sweepAngle: 3.6 * ring.used } }
                 }
                 Ink { anchors.horizontalCenter: parent.horizontalCenter; y: 44 - height / 2; text: sensor.status === Sensors.Sensor.Ready ? Math.round(ring.used) + ring.about[2] : "–"; font { pixelSize: 22; weight: Font.DemiBold } }
-                Ink { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } text: ring.about[0]; font { pixelSize: 14; weight: Font.Medium } opacity: 0.85 }
+                Ink { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } text: ring.about[0]; font { pixelSize: 15; weight: Font.DemiBold } opacity: 0.95 }
             }
         }
     }

@@ -26,7 +26,7 @@ Card {
         x: 17; y: 60
         Repeater {
             model: 7
-            Ink { required property int index; width: 38; horizontalAlignment: Text.AlignHCenter; opacity: 0.65; font { pixelSize: 13; weight: Font.Medium } text: Qt.locale().dayName((card.start + index) % 7, Locale.ShortFormat).charAt(0).toUpperCase() }
+            Ink { required property int index; width: 38; horizontalAlignment: Text.AlignHCenter; opacity: 0.85; font { pixelSize: 13; weight: Font.DemiBold } text: Qt.locale().dayName((card.start + index) % 7, Locale.ShortFormat).charAt(0).toUpperCase() }
         }
     }
     Grid {
@@ -46,8 +46,8 @@ Card {
                     text: parent.modelData
                     color: !parent.now ? Look.ink : Look.accent.hslLightness > 0.6 ? "#111111" : "white"
                     style: parent.now ? Text.Normal : Look.shadow ? Text.Raised : Text.Normal
-                    font { pixelSize: 15; weight: parent.now ? Font.Bold : Font.Medium }
-                    opacity: !parent.now && [0, 6].includes((card.start + parent.index) % 7) ? 0.7 : 1
+                    font { pixelSize: 15; weight: parent.now ? Font.Bold : Font.DemiBold }
+                    opacity: !parent.now && [0, 6].includes((card.start + parent.index) % 7) ? 0.85 : 1
                 }
             }
         }

@@ -52,7 +52,7 @@ Card {
     }
     ListView {
         visible: card.lines.length > 0
-        anchors { fill: parent; margins: 14; leftMargin: 24; rightMargin: 24 }
+        anchors { fill: parent; margins: 6; leftMargin: 24; rightMargin: 24 }
         clip: true
         layer.enabled: true
         layer.smooth: true
@@ -75,7 +75,7 @@ Card {
             wrapMode: Text.Wrap
             text: modelData.words || "♪"
             color: away ? Look.ink : Look.accent
-            opacity: away === 0 ? 1 : away === 1 ? 0.55 : 0.2
+            opacity: away === 0 ? 1 : away === 1 ? 0.75 : 0.3
             font { pixelSize: Plasmoid.configuration.lyricsSize; weight: Font.DemiBold }
             Behavior on opacity { NumberAnimation { duration: 250 } }
         }

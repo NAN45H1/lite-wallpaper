@@ -55,6 +55,8 @@ Item {
         onRowsInserted: root.read()
     }
     LiteWallBridge { id: wallpaper }
+    // How much Lite Wallpaper changes the picture, -1 to 1; the still does not have that in it
+    function filter(screen) { wallpaper.reloadCount; const w = wallpaper.outputForScreen(screen), n = k => (Number(w[k]) || 0) / 100; return { brightness: n("brightness"), contrast: n("contrast"), saturation: n("saturation") }; }
     // The still picture of a screen's wallpaper; blurring the moving one would cost a lot
     function still(screen) {
         wallpaper.reloadCount;
