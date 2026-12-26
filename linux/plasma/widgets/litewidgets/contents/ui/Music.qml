@@ -9,9 +9,10 @@ Card {
     id: card
     bare: true
     Player { id: music; onMoved: card.tick() }
+    readonly property bool idle: Look.idle(Screen.name)      // Screen is only known to items, not to the timer
     property real done: 0
     function tick() { done = music.length > 0 ? Math.min(1, music.now() / music.length) : 0; }
-    Timer { running: music.playing; repeat: true; interval: Look.idle(Screen.name) ? 5000 : 250; onTriggered: card.tick() }       // The grass grows about a pixel in a second
+    Timer { running: music.playing; repeat: true; interval: card.idle ? 5000 : 250; onTriggered: card.tick() }       // The grass grows about a pixel in a second
 
     // With nothing to play it steps back after a moment, but stays to be moved while the desktop is edited
     opacity: music.track || away.running || Plasmoid.containment?.corona?.editMode ? 1 : 0
@@ -49,13 +50,14 @@ Card {
         }
         Column {
             layer { enabled: card.halo; smooth: true; textureSize: Qt.size(width * 2, height * 2); effect: Glow {} }        // A second halo, for the brightest grass
-            anchors { left: cover.right; leftMargin: 16; right: parent.right; verticalCenter: cover.verticalCenter }
-            Ink { id: title; width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; lineHeight: 23; lineHeightMode: Text.FixedHeight; text: card.shown.track || "Nothing playing"; font { pixelSize: 19; weight: Font.DemiBold } }
+            anchors { left: cover.right; leftMargin: 8; right: parent.right; verticalCenter: cover.verticalCenter }
+            Ink { id: title; x: 8; width: parent.width - 8; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; lineHeight: 23; lineHeightMode: Text.FixedHeight; text: card.shown.track || "Nothing playing"; font { pixelSize: 19; weight: Font.DemiBold } }
             Item { width: 1; height: 2 }
-            Ink { width: parent.width; elide: Text.ElideRight; visible: text !== "" && (card.parent?.scale ?? 1) >= 0.75; text: card.shown.artist; font { pixelSize: 16; weight: Font.DemiBold } }
+            Ink { x: 8; width: parent.width - 8; elide: Text.ElideRight; visible: text !== "" && (card.parent?.scale ?? 1) >= 0.75; text: card.shown.artist; font { pixelSize: 16; weight: Font.DemiBold } }
             Row {
                 visible: Plasmoid.configuration.buttons
-                x: -(place - 20) / 2       // The first sign is in line with the words
+                x: 8 - (place - 20) / 2       // The first sign is in line with the words, and there is room for its circle
+                layer { enabled: card.halo; smooth: true; textureSize: Qt.size(width * 2, height * 2); effect: Glow {} }
                 readonly property int place: title.lineCount > 1 ? 32 : 36
                 component Key: Tap { implicitWidth: parent.place; implicitHeight: parent.place }
                 Key { name: "media-skip-backward-symbolic"; text: "Previous song"; enabled: !!music.player?.canGoPrevious; onClicked: music.player.Previous() }

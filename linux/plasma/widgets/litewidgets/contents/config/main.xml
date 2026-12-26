@@ -16,6 +16,7 @@
     <entry name="lyricsShift" type="Int"><default>0</default><min>-5000</min><max>5000</max></entry>
     <entry name="lyricsSize" type="Int"><default>22</default><min>14</min><max>40</max></entry>
     <entry name="lyricsCentred" type="Bool"><default>false</default></entry>
+    <entry name="graph" type="String"><default>cpu</default></entry>
     <entry name="rings" type="StringList"><default>cpu,ram,temp</default></entry>
     <entry name="tasks" type="String"><default>[]</default></entry>
     <entry name="note" type="String"><default></default></entry>

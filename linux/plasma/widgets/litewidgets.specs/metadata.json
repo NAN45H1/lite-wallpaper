@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "litewidgets.specs",
+        "Name": "Lite About This Computer",
+        "Description": "The system, processor, memory and screen",
+        "Icon": "computer",
+        "Category": "Lite Wallpaper",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-RootPath": "litewidgets"
+}

@@ -35,7 +35,7 @@ Item {
             onWantChanged: if (shown) turn.restart(); else shown = want
             width: 136; height: 136; radius: Math.min(26, Look.corners)
             color: Qt.alpha(Look.moss, 0.86)
-            Text { id: word; anchors.centerIn: parent; text: leaf.shown; color: "#f6f9ea"; font { family: Look.bigFamily; weight: Look.bigWeight; pixelSize: 84; features: { "tnum": 1 } } transform: Scale { id: fold; origin.y: word.height / 2 } }
+            Text { id: word; anchors.centerIn: parent; text: leaf.shown; color: Look.moon ? "#e6efdf" : "#f6f9ea"; font { family: Look.bigFamily; weight: Look.bigWeight; pixelSize: 84; features: { "tnum": 1 } } transform: Scale { id: fold; origin.y: word.height / 2 } }
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 2; color: Look.halo; opacity: 0.8 }
             SequentialAnimation {
                 id: turn
@@ -52,6 +52,7 @@ Item {
         visible: face.style === "dial"
         anchors.centerIn: parent
         width: 200; height: 200
+        layer { enabled: face.card?.halo ?? false; smooth: true; textureSize: Qt.size(400, 400); effect: Glow {} }
         Repeater { model: 60; Rectangle { required property int index; readonly property bool hour: index % 5 === 0; x: 100 - width / 2; y: 2; width: hour ? 6 : 2; height: hour ? 22 : 9; radius: 1; color: Look.ink; transform: Rotation { origin.x: width / 2; origin.y: 98; angle: index * 6 } } }
         component Hand: Rectangle { id: hand; property real angle; property real reach; x: 100 - width / 2; y: 100 - reach; height: reach + 16; radius: width / 2; color: Look.accent; transform: Rotation { origin.x: width / 2; origin.y: reach; angle: hand.angle } }
         Hand { id: h; width: 10; reach: 56; angle: (face.now.getHours() % 12 + face.now.getMinutes() / 60) * 30 }
@@ -86,7 +87,7 @@ Item {
             Column {
                 required property string modelData
                 spacing: 8
-                Repeater { model: Lib.bits(Number(parent.modelData)); Rectangle { required property bool modelData; width: 28; height: 28; radius: 14; color: modelData ? Look.accent : "transparent"; border { width: modelData ? 0 : 2; color: Qt.alpha(Look.ink, 0.6) } } }
+                Repeater { model: Lib.bits(Number(parent.modelData)); Rectangle { required property bool modelData; width: 28; height: 28; radius: 14; color: modelData ? Look.accent : "transparent"; border { width: modelData ? 0 : 2; color: Qt.alpha(Look.ink, 0.85) } } }
                 Ink { anchors.horizontalCenter: parent.horizontalCenter; text: parent.modelData; font { pixelSize: 17; weight: Font.DemiBold } }
             }
         }

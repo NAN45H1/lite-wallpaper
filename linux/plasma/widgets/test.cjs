@@ -1,6 +1,6 @@
 // node test.cjs
 const fs = require("fs"), a = require("assert");
-const L = new Function(fs.readFileSync(__dirname + "/litewidgets/contents/ui/lib.js", "utf8").replace(/^\.pragma.*/, "") + ";return { lyrics, lineAt, closest, month, sky, skies, skyNames, dots, icon, shade, date, until, streak, week, key, mmss, quote, quotes, load, spoken, gone, sun, moon, moonName, town, bits }")();
+const L = new Function(fs.readFileSync(__dirname + "/litewidgets/contents/ui/lib.js", "utf8").replace(/^\.pragma.*/, "") + ";return { lyrics, lineAt, closest, month, sky, skies, skyNames, dots, icon, shade, date, until, streak, week, key, mmss, quote, quotes, load, spoken, gone, sun, moon, moonName, town, bits, bytes, lasting, chip, drives, jobs, busiest, screen }")();
 const l = L.lyrics("[ar:x]\n[00:10.50]two\n[00:01.00][01:00]one\n[00:20.00]\nno time");
 a.deepEqual(l, [{ at: 1000, words: "one" }, { at: 10500, words: "two" }, { at: 20000, words: "" }, { at: 60000, words: "one" }]);
 a.deepEqual([0, 1000, 10499, 10500, 99999].map(t => L.lineAt(l, t)), [-1, 0, 0, 1, 3]); a.equal(L.lineAt([], 5), -1); a.deepEqual(L.lyrics(null), []);
@@ -25,4 +25,11 @@ const at = (d, h, m) => a(Math.abs(d - Date.UTC(2026, d.getUTCMonth(), d.getUTCD
 at(hel.rise, 7, 24); at(hel.set, 13, 17); at(eq.rise, 6, 4); at(eq.set, 18, 11); a.equal(L.sun(new Date(2026, 11, 26), 69.9, 27).always, "down"); a.equal(L.sun(new Date(2026, 5, 21), 69.9, 27).always, "up");
 a.equal(L.moonName(L.moon(new Date(Date.UTC(2026, 11, 24, 1)))), "Full moon"); a.equal(L.moonName(L.moon(new Date(Date.UTC(2026, 7, 12, 17)))), "New moon");
 a.equal(L.town("Asia/Ho_Chi_Minh"), "Ho Chi Minh"); a.deepEqual(L.bits(9), [true, false, false, true]);
+a.deepEqual([0, 999, 1000, 1536, 59146436608, 443463528960].map(L.bytes), ["0 B", "999 B", "1.0 KB", "1.5 KB", "55 GB", "413 GB"]);
+a.deepEqual([59, 4200, 180000].map(L.lasting), ["0 min", "1 h 10 min", "2 d 2 h"]); a.equal(L.chip("Intel(R) Core(TM) i5-1135G7 CPU @ 2.40GHz"), "Intel Core i5-1135G7");
+a.deepEqual(L.drives("Filesystem 1B-blocks Used Avail Mounted on\n/dev/a2 400 100 300 /\n/dev/a1 300 1 299 /boot/efi\n/dev/a2 400 100 300 /home\n/dev/b 100 95 5 /media/me/My Stick\n"), [{ name: "System", free: 300, part: 0.25 }, { name: "My Stick", free: 5, part: 0.95 }]); a.deepEqual(L.drives(""), []);
+const job = (id, name, work, start) => `${id} (${name}) S 1 1 1 0 -1 0 0 0 0 0 ${work} 0 0 0 20 0 1 0 ${start} 0 0`, one = L.jobs(["cpu  100 0 0 100 0 0 0 0 0 0", job(5, "a (b) c", 10, 7), job(6, "web", 50, 8), job(7, "web", 1, 9)].join("\n")), two = L.jobs(["cpu  200 0 0 200 0 0 0 0 0 0", job(5, "a (b) c", 30, 7), job(6, "web", 60, 8), job(7, "web", 11, 99)].join("\n"));
+a.deepEqual(L.busiest(one, two, 5), [{ name: "web", part: 10.5 }, { name: "a (b) c", part: 10 }]);
+a.equal(L.screen('{"outputs":[{"name":"X","currentModeId":"2","modes":[{"id":"2","size":{"width":1920,"height":1080},"refreshRate":59.96}]}]}', "X"), "1920 × 1080, 60 Hz"); a.equal(L.screen("", "X"), "");
+a.equal(L.chip("Intel Corporation TigerLake-LP GT2 [Iris Xe Graphics] (rev 01)"), "Iris Xe Graphics"); a.equal(L.chip("11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz"), "Intel Core i5-1135G7");
 console.log("ok");

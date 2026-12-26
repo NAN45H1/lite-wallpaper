@@ -11,6 +11,8 @@ PlasmoidItem {
         music: ["Music.qml", 320, 184], lyrics: ["Lyrics.qml", 460, 200], rings: ["Rings.qml", 24 + 108 * Math.max(1, Plasmoid.configuration.rings.length), 148],
         tasks: ["Tasks.qml", 290, 280], note: ["Note.qml", 280, 220], focus: ["Focus.qml", 270, 170], countdown: ["Countdown.qml", 270, 170],
         world: ["World.qml", 320, 30 + 46 * Math.max(1, Plasmoid.configuration.zones.length)], progress: ["Progress.qml", 320, 170], sun: ["Sun.qml", 330, 190],
+        graph: ["Graph.qml", 320, 170], net: ["Net.qml", 320, 170], cores: ["Cores.qml", 320, 170], drives: ["Drives.qml", 320, 170],
+        specs: ["Specs.qml", 400, 250], top: ["Top.qml", 320, 190], power: ["Power.qml", 320, 170],
         habits: ["Habits.qml", 380, 62 + 40 * Math.max(1, Plasmoid.configuration.habits.length)], quote: ["Quote.qml", 380, 150]
     })[Plasmoid.pluginName.split(".").pop()]
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground

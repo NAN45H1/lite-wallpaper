@@ -19,6 +19,7 @@ KCM.SimpleKCM {
     property alias cfg_lyricsSize: size.value
     property alias cfg_lyricsCentred: centred.checked
     property var cfg_rings
+    property string cfg_graph
     property string cfg_town
     property double cfg_latitude
     property double cfg_longitude
@@ -77,6 +78,8 @@ KCM.SimpleKCM {
                 onToggled: page.cfg_rings = ["cpu", "ram", "gpu", "temp", "disk"].filter(k => k === modelData[0] ? checked : page.cfg_rings.includes(k))
             }
         }
+
+        Choice { visible: page.kind === "graph"; Kirigami.FormData.label: "Show:"; now: page.cfg_graph; onChosen: v => page.cfg_graph = v; model: [{ text: "Processor", value: "cpu" }, { text: "Memory", value: "ram" }, { text: "Graphics", value: "gpu" }, { text: "Processor heat", value: "temp" }] }
 
         Choice { visible: page.kind === "note"; Kirigami.FormData.label: "Paper:"; now: page.cfg_notePaper; onChosen: v => page.cfg_notePaper = v; model: [{ text: "Same as the other widgets", value: "" }, { text: "Yellow", value: "#ffe98a" }, { text: "Pink", value: "#ffc4d6" }, { text: "Blue", value: "#bfe0ff" }, { text: "Green", value: "#cdf0b8" }, { text: "White", value: "#fafafa" }] }
         QQC2.SpinBox { id: noteSize; visible: page.kind === "note"; Kirigami.FormData.label: "Text size:"; from: 14; to: 40 }

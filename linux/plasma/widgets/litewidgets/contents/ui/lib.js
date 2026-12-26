@@ -127,3 +127,32 @@ function moonName(age) { return ["New moon", "Waxing crescent", "First quarter",
 function town(zone) { return zone.split("/").pop().replace(/_/g, " "); }
 // 4 binary digits, the largest first
 function bits(n) { return [8, 4, 2, 1].map(b => (n & b) > 0); }
+
+// 1536 as "1.5 KB"
+function bytes(n) { let i = 0; while (n >= 999.5 && i < 4) { n /= 1024; i++; } return (i && n < 9.95 ? n.toFixed(1) : Math.round(n)) + " " + ["B", "KB", "MB", "GB", "TB"][i]; }
+function lasting(seconds) { const m = Math.floor(seconds / 60), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? d + " d " + h % 24 + " h" : h ? h + " h " + m % 60 + " min" : m + " min"; }
+// "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz" as "Intel Core i5-1135G7", and "Intel Corporation TigerLake-LP GT2 [Iris Xe Graphics] (rev 01)" as "Iris Xe Graphics"
+function chip(name) { return String(name).replace(/^.*\[([^\]]+)\][^\]]*$/, "$1").replace(/^\d+\w+ Gen /, "").replace(/\((R|TM|C)\)/gi, "").replace(/\s*(CPU\s*)?@.*$/, "").replace(/\s+/g, " ").trim(); }
+// What df says, without the small ones that only start the computer, and each drive once
+function drives(text) {
+    const seen = {};
+    return String(text || "").split("\n").slice(1).map(l => /^(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(.+)$/.exec(l)).filter(m => m && Number(m[2]) > 0 && !/^\/(boot|efi)(\/|$)/.test(m[5]) && !(m[1] in seen) && (seen[m[1]] = true))
+        .map(m => ({ name: m[5] === "/" ? "System" : m[5].split("/").pop(), free: Number(m[4]), part: Number(m[3]) / (Number(m[3]) + Number(m[4]) || 1) }));
+}
+// /proc/stat and every /proc/<number>/stat: the work of the whole computer, and of each process by number and start
+function jobs(text) {
+    const lines = String(text || "").split("\n"), all = lines[0].trim().split(/\s+/).slice(1, 9).reduce((a, b) => a + Number(b), 0), each = {};
+    for (const l of lines) { const m = /^(\d+) \((.*)\) (.+)$/.exec(l); if (!m) continue; const f = m[3].split(" "); each[m[1] + " " + f[19]] = { name: m[2], work: Number(f[11]) + Number(f[12]) }; }
+    return { all, each };
+}
+// The programs that worked most between two of those, in percent of the whole processor
+function busiest(from, to, count) {
+    const sum = {}, whole = Math.max(1, to.all - from.all);
+    for (const k in to.each) { const done = to.each[k].work - (from.each[k]?.work ?? 0); if (done > 0) sum[to.each[k].name] = (sum[to.each[k].name] ?? 0) + done; }
+    return Object.keys(sum).map(name => ({ name, part: 100 * sum[name] / whole })).sort((a, b) => b.part - a.part).slice(0, count);
+}
+// "1920 × 1080, 60 Hz" of one screen from what kscreen-doctor -j says
+function screen(text, name) {
+    const o = (load(text, {}).outputs ?? []).find(o => o.name === name), m = o?.modes?.find(m => m.id === o.currentModeId);
+    return m ? m.size.width + " × " + m.size.height + ", " + Math.round(m.refreshRate) + " Hz" : "";
+}
