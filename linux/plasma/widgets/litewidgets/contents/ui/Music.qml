@@ -1,60 +1,77 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
+import "lib.js" as Lib
 
-// A square with the cover of the song, its name and the buttons on it
+// The cover of the song, its name and the buttons on the bare wallpaper, and grass that grows while it plays
 Card {
     id: card
+    bare: true
     Player { id: music; onMoved: card.tick() }
     property real done: 0
-    readonly property bool covered: cover.status === Image.Ready && music.track !== ""
-    readonly property color ink: covered ? "white" : Look.ink
     function tick() { done = music.length > 0 ? Math.min(1, music.now() / music.length) : 0; }
     Timer { running: music.playing; repeat: true; interval: 1000; onTriggered: card.tick() }
 
-    Kirigami.ShadowedImage {
-        id: cover
-        anchors.fill: parent
-        visible: card.covered
-        radius: card.corners
-        color: "transparent"
-        source: music.player?.artUrl ?? ""
-        sourceSize: Qt.size(640, 640)
-        fillMode: Image.PreserveAspectCrop
-    }
-    Rectangle {     // Keeps the words readable on a bright cover
-        anchors.fill: parent
-        visible: card.covered
-        radius: card.corners
-        gradient: Gradient {
-            GradientStop { position: 0.25; color: "transparent" }
-            GradientStop { position: 0.62; color: "#9924331a" }
-            GradientStop { position: 1; color: "#e624331a" }
-        }
-        border { width: Look.edge ? 1 : 0; color: "#2effffff" }
-    }
-    Kirigami.Icon { visible: !card.covered; anchors.horizontalCenter: parent.horizontalCenter; y: 34; width: 64; height: 64; source: "media-album-cover-symbolic"; isMask: true; color: Look.ink; opacity: 0.55 }
+    // With nothing to play it steps back after a moment, but stays to be moved while the desktop is edited
+    opacity: music.track || away.running || Plasmoid.containment?.corona?.editMode ? 1 : 0
+    enabled: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: 400 } }
+    Timer { id: away; interval: 5000; running: true }
 
-    Column {
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 18; bottomMargin: buttons.visible ? 10 : 18 }
-        Ink { width: parent.width; elide: Text.ElideRight; text: music.track || "Nothing playing"; color: card.ink; font { pixelSize: 19; weight: Font.DemiBold } }
-        Ink { width: parent.width; elide: Text.ElideRight; visible: text !== ""; text: music.artist; color: card.ink; opacity: 0.8; font.pixelSize: 14 }
-        Item {
-            id: bar
-            visible: music.length > 0
-            width: parent.width; height: 24
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 4; radius: 2; color: card.ink; opacity: 0.3 }
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: Math.max(4, parent.width * card.done); height: 4; radius: 2; color: card.covered && Look.highlight.hslLightness < 0.4 ? "white" : Look.highlight }
-            TapHandler { enabled: !!music.player?.canSeek; onTapped: point => { music.player.position = point.position.x / bar.width * music.length * 1000; music.ask(); } }
+    // Title, artist and cover come one after another; they change together, in a short fade
+    property var shown: ({ track: "", artist: "", art: "" })
+    readonly property string song: [music.track, music.artist, music.player?.artUrl ?? ""].join("\n")
+    onSongChanged: { if (!music.track) away.restart(); change.restart(); }
+    SequentialAnimation {
+        id: change
+        NumberAnimation { target: all; property: "opacity"; to: 0; duration: 100 }
+        ScriptAction { script: card.shown = { track: music.track, artist: music.artist, art: String(music.player?.artUrl ?? "") } }
+        NumberAnimation { target: all; property: "opacity"; to: 1; duration: 100 }
+    }
+    Item {
+        id: all
+        anchors { fill: parent; margins: 8 }
+        Rectangle {
+            width: 112; height: 112; radius: 18
+            visible: cover.status !== Image.Ready
+            color: Qt.alpha(Look.moss, 0.86)
+            Kirigami.Icon { anchors.centerIn: parent; width: 48; height: 48; source: "emblem-music-symbolic"; isMask: true; color: Look.leaf }
         }
-        Row {
-            id: buttons
-            visible: Plasmoid.configuration.buttons
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 14
-            Tap { anchors.verticalCenter: parent.verticalCenter; ink: card.ink; name: "media-skip-backward-symbolic"; text: "Previous song"; enabled: !!music.player?.canGoPrevious; onClicked: music.player.Previous() }
-            Tap { size: 28; ink: card.ink; name: music.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; text: music.playing ? "Pause" : "Play"; enabled: !!music.player?.canControl; onClicked: music.player.PlayPause() }
-            Tap { anchors.verticalCenter: parent.verticalCenter; ink: card.ink; name: "media-skip-forward-symbolic"; text: "Next song"; enabled: !!music.player?.canGoNext; onClicked: music.player.Next() }
+        Kirigami.ShadowedImage {
+            id: cover
+            width: 112; height: 112; radius: 18
+            visible: status === Image.Ready
+            color: "transparent"
+            source: card.shown.art
+            sourceSize: Qt.size(320, 320)
+            fillMode: Image.PreserveAspectCrop
+        }
+        Column {
+            anchors { left: cover.right; leftMargin: 16; right: parent.right; verticalCenter: cover.verticalCenter }
+            Ink { id: title; width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; lineHeight: 23; lineHeightMode: Text.FixedHeight; text: card.shown.track || "Nothing playing"; font { pixelSize: 19; weight: Font.DemiBold } }
+            Item { width: 1; height: 2 }
+            Ink { width: parent.width; elide: Text.ElideRight; visible: text !== "" && (card.parent?.scale ?? 1) >= 0.75; text: card.shown.artist; font { pixelSize: 14; weight: Font.DemiBold } }
+            Row {
+                visible: Plasmoid.configuration.buttons
+                x: -(place - 20) / 2       // The first sign is in line with the words
+                layer { enabled: card.halo; smooth: true; textureSize: Qt.size(width * 2, height * 2); effect: Glow {} }        // Thin signs need a second halo
+                readonly property int place: title.lineCount > 1 ? 32 : 36
+                component Key: Tap { implicitWidth: parent.place; implicitHeight: parent.place }
+                Key { name: "media-skip-backward-symbolic"; text: "Previous song"; enabled: !!music.player?.canGoPrevious; onClicked: music.player.Previous() }
+                Key { name: music.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; text: music.playing ? "Pause" : "Play"; enabled: !!music.player?.canControl; onClicked: music.player.PlayPause() }
+                Key { name: "media-skip-forward-symbolic"; text: "Next song"; enabled: !!music.player?.canGoNext; onClicked: music.player.Next() }
+            }
+        }
+        Grass {
+            id: bar
+            y: 124; width: parent.width; height: 38
+            visible: music.length > 0
+            part: card.done
+            Accessible.role: Accessible.ProgressBar
+            Accessible.name: "How far the song is"
+            HoverHandler { id: over; enabled: !!music.player?.canSeek; cursorShape: Qt.PointingHandCursor }
+            TapHandler { enabled: !!music.player?.canSeek; onTapped: point => { music.player.position = point.position.x / bar.width * music.length * 1000; music.ask(); } }
+            Ink { visible: over.hovered; x: Math.max(0, Math.min(bar.width - width, over.point.position.x - width / 2)); y: -14; text: Lib.mmss(over.point.position.x / bar.width * music.length); font { pixelSize: 14; weight: Font.DemiBold } }
         }
     }
 }

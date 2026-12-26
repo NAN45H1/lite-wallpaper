@@ -36,9 +36,9 @@ KCM.SimpleKCM {
             onActivated: Look.put("thickness", currentValue)
         }
         Quick.ColorButton { Kirigami.FormData.label: "Glass colour:"; color: Look.tint; onAccepted: c => Look.put("tint", c) }
-        Quick.ColorButton { Kirigami.FormData.label: "Text colour:"; color: Look.ink; onAccepted: c => Look.put("ink", c) }
-        Quick.ColorButton { Kirigami.FormData.label: "Big letters and rings:"; color: Look.accent; onAccepted: c => Look.put("accent", c) }
-        Quick.ColorButton { Kirigami.FormData.label: "Highlight colour:"; color: Look.highlight; onAccepted: c => Look.put("highlight", c) }
+        Quick.ColorButton { Kirigami.FormData.label: "Text colour:"; color: Look.inkSet; onAccepted: c => Look.put("ink", c) }
+        Quick.ColorButton { Kirigami.FormData.label: "Big letters and rings:"; color: Look.accentSet; onAccepted: c => Look.put("accent", c) }
+        Quick.ColorButton { Kirigami.FormData.label: "Highlight colour:"; color: Look.highlightSet; onAccepted: c => Look.put("highlight", c) }
         QQC2.CheckBox { text: "Today is a daisy in the calendar"; checked: Look.daisy; onToggled: Look.put("daisy", checked) }
         QQC2.ComboBox {
             Kirigami.FormData.label: "Font:"

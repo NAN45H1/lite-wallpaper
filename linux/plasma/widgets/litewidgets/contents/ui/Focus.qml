@@ -20,7 +20,7 @@ Card {
             card.now = Date.now();
             if (card.remains > 0) return;
             const late = card.now - card.kept.ends > 60000, rested = card.resting;       // Ended while the laptop was off: no notice, no break
-            if (!late) { done.title = rested ? "The break is over" : "Time's up. Go touch grass."; done.text = rested ? "Start the next round when you are ready." : Plasmoid.configuration.breakMinutes + " minutes of break, starting now."; done.sendEvent(); }
+            if (!late) { done.title = rested ? "The break is over" : Look.moon ? "Time's up. Go dream of grass." : "Time's up. Go touch grass."; done.text = rested ? "Start the next round when you are ready." : Plasmoid.configuration.breakMinutes + " minutes of break, starting now."; done.sendEvent(); }
             card.set(rested || late ? {} : { resting: true, ends: Date.now() + 60000 * Plasmoid.configuration.breakMinutes });
         }
     }
