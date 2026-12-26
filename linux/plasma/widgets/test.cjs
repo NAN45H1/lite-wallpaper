@@ -33,4 +33,5 @@ a.deepEqual(L.busiest(one, two, 5), [{ name: "web", part: 10.5 }, { name: "a (b)
 a.equal(L.screen('{"outputs":[{"name":"X","currentModeId":"2","modes":[{"id":"2","size":{"width":1920,"height":1080},"refreshRate":59.96}]}]}', "X"), "1920 × 1080, 60 Hz"); a.equal(L.screen("", "X"), "");
 a.equal(L.chip("Intel Corporation TigerLake-LP GT2 [Iris Xe Graphics] (rev 01)"), "Iris Xe Graphics"); a.equal(L.chip("11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz"), "Intel Core i5-1135G7");
 a.deepEqual(L.song('{"type":"a{sv}","data":{"xesam:title":{"type":"s","data":"T"},"xesam:artist":{"type":"as","data":["A","B"]},"mpris:length":{"type":"t","data":5}}}'), { track: "T", artist: "A, B", art: "", length: 5 }); a.equal(L.song("").track, "");
+a.deepEqual(L.lyrics("[00:01]a\n[00:02]\n[00:03]♪\n[00:04]b\n[00:05]").map(l => l.words), ["a", "", "b", ""]);
 console.log("ok");

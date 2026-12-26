@@ -76,11 +76,13 @@ Card {
             required property var modelData
             readonly property int away: Math.abs(index - card.line)
             width: ListView.view.width
+            // A line that is cut off at the edge is not shown
+            readonly property bool whole: y >= ListView.view.contentY - 1 && y + height <= ListView.view.contentY + ListView.view.height + 1
             horizontalAlignment: Plasmoid.configuration.lyricsCentred ? Text.AlignHCenter : Text.AlignLeft
             wrapMode: Text.Wrap
             text: modelData.words || "♪"
             color: away ? Look.ink : Look.accent
-            opacity: away === 0 ? 1 : away === 1 ? 0.9 : away === 2 ? 0.6 : 0
+            opacity: away === 0 ? 1 : !whole ? 0 : away === 1 ? 0.9 : away === 2 ? 0.6 : 0
             font { pixelSize: Plasmoid.configuration.lyricsSize; weight: Font.DemiBold }
             Behavior on opacity { NumberAnimation { duration: 250 } }
         }

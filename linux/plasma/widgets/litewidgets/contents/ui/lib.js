@@ -4,10 +4,11 @@
 function lyrics(text) {
     const lines = [];
     for (const line of String(text || "").split("\n")) {
-        const times = line.match(/\[\d+:\d+(?:\.\d+)?\]/g), words = line.replace(/\[[^\]]*\]/g, "").trim();
+        const times = line.match(/\[\d+:\d+(?:\.\d+)?\]/g), words = line.replace(/\[[^\]]*\]/g, "").trim().replace(/^[♪\s]+$/, "");
         for (const t of times || []) { const [m, s] = t.slice(1, -1).split(":"); lines.push({ at: Math.round((m * 60 + Number(s)) * 1000), words }); }
     }
-    return lines.sort((a, b) => a.at - b.at);
+    // One break without words, however many lines it has
+    return lines.sort((a, b) => a.at - b.at).filter((l, i, all) => l.words || !i || all[i - 1].words);
 }
 // The line being sung, or -1 before the first
 function lineAt(lines, ms) { let i = -1; while (i + 1 < lines.length && lines[i + 1].at <= ms) i++; return i; }
