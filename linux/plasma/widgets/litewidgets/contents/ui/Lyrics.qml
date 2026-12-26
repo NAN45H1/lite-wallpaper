@@ -8,6 +8,11 @@ Card {
     property var lines: []
     property int line: -1
     property string note: ""
+    // Without lyrics it steps back after a moment, but stays to be moved while the desktop is edited
+    opacity: lines.length || away.running || Plasmoid.containment?.corona?.editMode ? 1 : 0
+    Behavior on opacity { NumberAnimation { duration: 400 } }
+    Timer { id: away; interval: 5000; running: true }
+    onNoteChanged: away.restart()
     readonly property string song: music.track ? [music.track, music.artist, Math.round(music.length / 1000)].join("\n") : ""
     onSongChanged: { lines = []; line = -1; note = song ? "Looking for the lyrics…" : "Nothing playing"; wait.restart(); }
     Component.onCompleted: { if (!song) note = "Nothing playing"; }

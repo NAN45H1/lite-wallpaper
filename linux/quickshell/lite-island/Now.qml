@@ -33,7 +33,7 @@ Singleton {
             property int opacity: 78        // Percent
             property int scale: 100         // Percent
             property int tall: 34           // Height when closed
-            property string font: "Rubik"
+            property string font: ""        // Else the one of the Lite widgets
             property bool music: true
             property bool onlyPlaying: true
             property bool brightness: true
@@ -55,7 +55,12 @@ Singleton {
         }
     }
     function run(command) { Quickshell.execDetached(command); }
-    signal settings()
+    signal settings(string part)
+
+    // The font of the Lite widgets, so that both look alike. A thin cut ignores how bold text should be.
+    property string widgets: "Rubik"
+    FileView { path: root.home + "/.config/litewidgets/look.ini"; watchChanges: true; printErrors: false; onFileChanged: reload(); onLoaded: root.widgets = /^font=(.+)$/m.exec(text())?.[1] ?? "Rubik" }
+    readonly property string family: { const all = Qt.fontFamilies(), want = cfg.font || widgets, full = want.replace(/ (Extra|Semi|Ultra|Demi)?(Thin|Light)$/i, ""); return [full + " SemiBold", full, want].find(f => all.includes(f)) ?? Application.font.family; }
 
     // Colours
     readonly property color glow: cfg.glow === "auto" ? strongest(song ? cover.colors : []) ?? strongest(walls.colors) ?? glows[0][2] : glows.find(g => g[0] === cfg.glow)?.[2] ?? glows[0][2]

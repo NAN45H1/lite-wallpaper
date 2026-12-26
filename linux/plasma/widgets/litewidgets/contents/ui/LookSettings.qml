@@ -28,6 +28,13 @@ KCM.SimpleKCM {
         Slide { Kirigami.FormData.label: "Round corners:"; to: 60; unit: ""; value: Look.corners; onMoved: v => Look.corners = v }
         QQC2.CheckBox { text: "Thin edge"; checked: Look.edge; onToggled: Look.edge = checked }
         QQC2.CheckBox { text: "Shadow behind text"; checked: Look.shadow; onToggled: Look.shadow = checked }
+        QQC2.ComboBox {
+            Kirigami.FormData.label: "Big letters:"
+            textRole: "text"; valueRole: "value"
+            model: [{ text: "Bold", value: "bold" }, { text: "Normal", value: "plain" }, { text: "Thin", value: "thin" }]
+            currentIndex: model.findIndex(m => m.value === Look.thickness)
+            onActivated: Look.thickness = currentValue
+        }
         Quick.ColorButton { Kirigami.FormData.label: "Glass colour:"; color: Look.tint; onAccepted: c => Look.tint = c }
         Quick.ColorButton { Kirigami.FormData.label: "Text colour:"; color: Look.ink; onAccepted: c => Look.ink = c }
         Quick.ColorButton { Kirigami.FormData.label: "Highlight colour:"; color: Look.accent; onAccepted: c => Look.accent = c }
@@ -35,7 +42,7 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: "Font:"
             implicitWidth: 260
             model: Qt.fontFamilies()
-            currentIndex: model.indexOf(Look.family)
+            currentIndex: model.indexOf(Look.font)
             onActivated: Look.font = currentText
         }
     }

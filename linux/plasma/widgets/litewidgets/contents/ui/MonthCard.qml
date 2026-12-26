@@ -19,8 +19,8 @@ Card {
     Row {
         anchors { right: parent.right; rightMargin: 14 }
         y: 14
-        Tap { name: "go-previous-symbolic"; size: 18; text: "Previous month"; onClicked: card.shift-- }
-        Tap { name: "go-next-symbolic"; size: 18; text: "Next month"; onClicked: card.shift++ }
+        Tap { letter: "‹"; size: 18; text: "Previous month"; onClicked: card.shift-- }
+        Tap { letter: "›"; size: 18; text: "Next month"; onClicked: card.shift++ }
     }
     Row {
         x: 17; y: 60
@@ -45,7 +45,7 @@ Card {
                     visible: parent.modelData > 0
                     text: parent.modelData
                     color: !parent.now ? Look.ink : Look.accent.hslLightness > 0.6 ? "#111111" : "white"
-                    styleColor: parent.now ? "transparent" : Qt.alpha(Look.halo, 0.6)
+                    styleColor: parent.now ? "transparent" : Qt.alpha(Look.halo, 0.85)
                     font { pixelSize: 15; weight: parent.now ? Font.Bold : Font.DemiBold }
                     opacity: !parent.now && [0, 6].includes((card.start + parent.index) % 7) ? 0.85 : 1
                 }

@@ -16,15 +16,20 @@ Item {
     property alias accent: saved.accent
     property alias font: saved.font
     property alias shadow: saved.shadow
-    // A thin cut of a font, such as "Cascadia Code Light", ignores how bold the text should be, so its full family is taken
-    readonly property string family: { const all = Qt.fontFamilies(), full = font.replace(/ (Extra|Semi|Ultra|Demi)?(Thin|Light)$/i, ""); return full !== font && all.includes(full + " SemiBold") ? full + " SemiBold" : all.includes(full) ? full : all.includes(font) ? font : Qt.application.font.family; }
-    readonly property color halo: ink.hslLightness > 0.5 ? "#0b1a08" : "#ffffff"
+    property alias thickness: saved.thickness
+    // A thin cut of a font, such as "Cascadia Code Light", ignores how bold the text should be, so its bolder cut is taken
+    readonly property var cuts: { const all = Qt.fontFamilies(), full = font.replace(/ (Extra|Semi|Ultra|Demi)?(Thin|Light)$/i, ""), has = f => all.includes(f) ? f : ""; const plain = has(full) || has(font) || Qt.application.font.family; return { plain: plain, bold: has(full + " SemiBold") || plain, thin: has(full + " Light") || plain }; }
+    readonly property string family: cuts.bold
+    // The day name and other big letters
+    readonly property string bigFamily: cuts[thickness]
+    readonly property int bigWeight: ({ thin: Font.Light, plain: Font.Normal, bold: Font.DemiBold })[thickness]
+    readonly property color halo: ink.hslLightness > 0.5 ? "#18340a" : "#ffffff"
     readonly property var presets: [
-        ["Glass", { blur: 70, tint: "#0c120e", shade: 34, corners: 26, edge: true, ink: "#ffffff", accent: "#ffffff", font: "Rubik", shadow: false }],
-        ["Light", { blur: 80, tint: "#ffffff", shade: 62, corners: 26, edge: true, ink: "#16181d", accent: "#16181d", font: "Rubik", shadow: false }],
-        ["Clear", { blur: 0, tint: "#000000", shade: 0, corners: 26, edge: false, ink: "#ffffff", accent: "#ffffff", font: "Rubik", shadow: true }],
-        ["Outline", { blur: 0, tint: "#000000", shade: 18, corners: 22, edge: true, ink: "#ffffff", accent: "#ffffff", font: "Space Grotesk", shadow: true }],
-        ["Dots", { blur: 0, tint: "#000000", shade: 92, corners: 30, edge: false, ink: "#ffffff", accent: "#e5262b", font: "Space Grotesk", shadow: false }]
+        ["Glass", { blur: 70, tint: "#0c120e", shade: 34, corners: 26, edge: true, ink: "#ffffff", accent: "#ffffff", font: "Rubik", shadow: false, thickness: "bold" }],
+        ["Light", { blur: 80, tint: "#ffffff", shade: 62, corners: 26, edge: true, ink: "#16181d", accent: "#16181d", font: "Rubik", shadow: false, thickness: "bold" }],
+        ["Clear", { blur: 0, tint: "#000000", shade: 0, corners: 26, edge: false, ink: "#ffffff", accent: "#ffffff", font: "Rubik", shadow: true, thickness: "bold" }],
+        ["Outline", { blur: 0, tint: "#000000", shade: 18, corners: 22, edge: true, ink: "#ffffff", accent: "#ffffff", font: "Space Grotesk", shadow: true, thickness: "bold" }],
+        ["Dots", { blur: 0, tint: "#000000", shade: 92, corners: 30, edge: false, ink: "#ffffff", accent: "#e5262b", font: "Space Grotesk", shadow: false, thickness: "bold" }]
     ]
     function use(n) { const p = presets[n][1]; for (const k of Object.keys(p)) saved[k] = p[k]; }
     Settings {
@@ -39,6 +44,7 @@ Item {
         property color accent: "#ffffff"
         property string font: "Rubik"
         property bool shadow: false
+        property string thickness: "bold"      // or "plain", "thin"
     }
     function read() {
         saved.sync();

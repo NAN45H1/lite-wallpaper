@@ -21,7 +21,7 @@ Card {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: 88; height: 88
                     preferredRendererType: Shape.CurveRenderer
-                    ShapePath { strokeColor: Qt.alpha(Look.ink, 0.2); strokeWidth: 9; fillColor: "transparent"; PathAngleArc { centerX: 44; centerY: 44; radiusX: 39; radiusY: 39; startAngle: 0; sweepAngle: 360 } }
+                    ShapePath { strokeColor: Look.blur > 0 ? Qt.alpha(Look.ink, 0.2) : Qt.alpha(Look.halo, 0.45); strokeWidth: 9; fillColor: "transparent"; PathAngleArc { centerX: 44; centerY: 44; radiusX: 39; radiusY: 39; startAngle: 0; sweepAngle: 360 } }
                     ShapePath { strokeColor: Look.accent; strokeWidth: 9; fillColor: "transparent"; capStyle: ShapePath.RoundCap; PathAngleArc { centerX: 44; centerY: 44; radiusX: 39; radiusY: 39; startAngle: -90; sweepAngle: 3.6 * ring.used } }
                 }
                 Ink { anchors.horizontalCenter: parent.horizontalCenter; y: 44 - height / 2; text: sensor.status === Sensors.Sensor.Ready ? Math.round(ring.used) + ring.about[2] : "–"; font { pixelSize: 22; weight: Font.DemiBold } }

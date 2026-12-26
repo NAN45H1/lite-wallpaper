@@ -42,7 +42,7 @@ Card {
         Item {
             id: bar
             visible: music.length > 0
-            width: parent.width; height: 18
+            width: parent.width; height: 24
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 4; radius: 2; color: card.ink; opacity: 0.3 }
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: Math.max(4, parent.width * card.done); height: 4; radius: 2; color: card.covered && Look.accent.hslLightness < 0.4 ? "white" : Look.accent }
             TapHandler { enabled: !!music.player?.canSeek; onTapped: point => { music.player.position = point.position.x / bar.width * music.length * 1000; music.ask(); } }

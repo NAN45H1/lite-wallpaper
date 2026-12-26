@@ -7,5 +7,5 @@ Text {
     textFormat: Text.PlainText
     // A thin edge where there is no frosted glass behind the letters
     style: Look.shadow || Look.blur === 0 ? Text.Outline : Text.Normal
-    styleColor: Qt.alpha(Look.halo, 0.6)
+    styleColor: Qt.alpha(Look.halo, 0.85)
 }

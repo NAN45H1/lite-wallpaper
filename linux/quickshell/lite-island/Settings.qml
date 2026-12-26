@@ -30,7 +30,9 @@ FloatingWindow {
             handle: Rectangle { x: slide.leftPadding + slide.visualPosition * (slide.availableWidth - width); y: (slide.height - height) / 2; width: 18; height: 18; radius: 9; color: "white"; border { width: 4; color: "#101114" } } }
         Say { anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: root.cfg[range.key] + range.unit; font.weight: Font.DemiBold } }
 
+    function go(part) { if (part === "goals") Qt.callLater(() => page.contentY = Math.max(0, Math.min(goals.y, page.contentHeight - page.height))); }
     Flickable {
+        id: page
         anchors { fill: parent; margins: 24; rightMargin: 14 }
         contentHeight: all.height
         clip: true
@@ -51,7 +53,7 @@ FloatingWindow {
             Head { text: "Size" }
             Choice { key: "scale"; options: [85, 100, 115, 130].map(n => [n, n + "%"]) }
             Head { text: "Font" }
-            Choice { key: "font"; options: ["Rubik", "Inter", "Space Grotesk", "Noto Sans"].filter(f => f === "Rubik" || Qt.fontFamilies().includes(f)).map(f => [f, f]) }
+            Choice { key: "font"; options: [["", "Same as the widgets"]].concat(["Rubik", "Inter", "Space Grotesk", "Noto Sans"].filter(f => f === "Rubik" || Qt.fontFamilies().includes(f)).map(f => [f, f])) }
             Item { width: 1; height: 12 }
             Range { key: "opacity"; text: "Opacity"; unit: "%"; from: 0; to: 100 }
             Range { key: "tall"; text: "Height, closed"; unit: ""; from: 24; to: 44 }
@@ -79,11 +81,11 @@ FloatingWindow {
                 Turn { key: "hideFull"; text: "Hide behind full screen" }
                 Turn { key: "allScreens"; text: "On every screen" }
             }
-            Head { text: "Goals for the focus page" }
+            Head { id: goals; text: "Goals for the focus page" }
             Column {
                 width: parent.width; spacing: 6
                 Repeater { model: 3
-                    C.TextField { required property int index; width: parent.width; height: 38; text: root.cfg.goals[index] ?? ""; placeholderText: "Goal " + (index + 1); maximumLength: 60; color: "white"; placeholderTextColor: "#8a8e98"; font { family: "Rubik"; pixelSize: 14 } leftPadding: 14
+                    C.TextField { required property int index; width: parent.width; height: 38; text: root.cfg.goals[index] ?? ""; placeholderText: "Goal " + (index + 1); maximumLength: 60; color: "white"; placeholderTextColor: "#8a8e98"; font { family: Now.family; pixelSize: 14 } leftPadding: 14
                         background: Rectangle { radius: 12; color: "#23252b"; border { width: parent.activeFocus ? 1 : 0; color: "white" } }
                         onEditingFinished: { const g = root.cfg.goals.slice(); while (g.length < 3) g.push(""); g[index] = text.trim(); root.cfg.goals = g; } } }
             }

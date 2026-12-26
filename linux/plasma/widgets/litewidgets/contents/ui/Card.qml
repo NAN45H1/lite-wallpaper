@@ -13,7 +13,7 @@ Item {
     layer.enabled: Look.shadow || !frost.active
     layer.smooth: true
     layer.textureSize: Qt.size(width * 2, height * 2)
-    layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 1; blurMax: 20; shadowVerticalOffset: 0; shadowHorizontalOffset: 0; shadowColor: Look.halo }
+    layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 1; blurMax: 14; shadowVerticalOffset: 0; shadowHorizontalOffset: 0; shadowColor: Look.halo }
     readonly property real corners: Math.min(Look.corners, height / 2)
 
     Loader {

@@ -19,7 +19,7 @@ PanelWindow {
     readonly property string face: open ? "open" : Now.shown ? "level" : Now.timing ? "timer" : Now.song && (Now.playing || !cfg.onlyPlaying) ? "music" : "idle"
     readonly property bool hovered: over.hovered || drop.containsDrag
     readonly property var target: Lib.size(cfg.mode, face, cfg.tall, cfg.minimal)
-    function show(to) { if (!pages.length) return Now.settings(); page = pages.includes(to) ? to : Now.song && pages.includes("music") ? "music" : pages.includes(page) && page !== "music" ? page : pages.includes("controls") ? "controls" : pages[0]; open = true; Now.askBright(); }
+    function show(to) { if (!pages.length) return Now.settings(""); page = pages.includes(to) ? to : Now.song && pages.includes("music") ? "music" : pages.includes(page) && page !== "music" ? page : pages.includes("controls") ? "controls" : pages[0]; open = true; Now.askBright(); }
     function close() { open = pinned = false; }
     function turn(by) { const i = pages.indexOf(page) + by; if (i >= 0 && i < pages.length) page = pages[i]; }
     function report() {
@@ -169,8 +169,7 @@ PanelWindow {
                     readonly property bool small: win.cfg.mode === "orb"
                     Cover { id: art; x: 6; anchors.verticalCenter: parent.verticalCenter; width: parent.height - 12; radius: parent.small ? width / 2 : 7 }
                     Word { visible: !parent.small; x: art.x + art.width + 10; width: bars.x - x - 10; anchors.verticalCenter: parent.verticalCenter; text: Now.player?.trackTitle ?? ""; font { pixelSize: 14; weight: Font.DemiBold } }
-                    Bars { id: bars; x: (parent.small || !late.visible ? parent.width - 14 : late.x - 10) - width; anchors.verticalCenter: parent.verticalCenter }
-                    Word { id: late; visible: win.cfg.clock && !parent.small && !win.cfg.minimal; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: Now.oclock; font { pixelSize: 14; weight: Font.DemiBold } }
+                    Bars { id: bars; x: parent.width - 14 - width; anchors.verticalCenter: parent.verticalCenter }
                 }
                 Face {
                     of: "timer"

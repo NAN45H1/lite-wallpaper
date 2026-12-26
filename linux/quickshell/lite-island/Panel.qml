@@ -22,14 +22,14 @@ Item {
         anchors { right: parent.right; rightMargin: 16 }
         y: 8
         Tool { icon: "window-pin-symbolic"; on: root.isle.pinned; name: "Keep it open"; onClicked: root.isle.pinned = !root.isle.pinned }
-        Tool { icon: "configure-symbolic"; name: "Settings"; onClicked: { root.isle.close(); Now.settings(); } }
+        Tool { icon: "configure-symbolic"; name: "Settings"; onClicked: { root.isle.close(); Now.settings(""); } }
     }
     Loader {
         x: 24; y: 46; width: parent.width - 48; height: 136
         sourceComponent: ({ music: music, controls: controls, shelf: shelf, focus: focus, system: system })[root.isle.page]
     }
     Row {
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 }
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3 }
         Repeater {
             model: root.isle.pages
             Press {
@@ -37,7 +37,7 @@ Item {
                 readonly property bool on: root.isle.page === modelData
                 plain: true
                 name: root.names[modelData]
-                width: on ? 28 : 18; height: 18
+                width: on ? 32 : 24; height: 24
                 onClicked: root.isle.page = modelData
                 Rectangle { anchors.centerIn: parent; width: parent.on ? 18 : 6; height: 6; radius: 3; color: parent.on ? Now.glow : Now.ink; opacity: parent.on ? 1 : parent.hovered ? 0.8 : 0.4 }
             }
@@ -98,9 +98,9 @@ Item {
                 Word { anchors.horizontalCenter: parent.horizontalCenter; y: 32; text: parent.name; font.pixelSize: 12 } }
             function go(command) { root.isle.close(); Now.run(command); }
             Act { name: Now.frozen ? "Move" : "Freeze"; icon: Now.frozen ? "media-playback-start-symbolic" : "media-playback-pause-symbolic"; onClicked: Now.freeze() }
-            Act { name: "Next wall"; icon: "media-skip-forward-symbolic"; onClicked: Now.run(["litewallpaper-runtime", "--next"]) }
+            Act { name: "Next picture"; icon: "media-skip-forward-symbolic"; onClicked: Now.run(["litewallpaper-runtime", "--next"]) }
             Act { name: "Lock"; icon: "lock-symbolic"; onClicked: parent.go(["loginctl", "lock-session"]) }
-            Act { name: "Shot"; icon: "camera-photo-symbolic"; onClicked: parent.go(["spectacle", "-r"]) }
+            Act { name: "Screenshot"; icon: "camera-photo-symbolic"; onClicked: parent.go(["spectacle", "-r"]) }
             Act { name: "Wallpaper"; icon: "image-x-generic-symbolic"; onClicked: parent.go(["litewallpaper"]) }
         }
     } }
@@ -140,7 +140,7 @@ Item {
                 Drag.dragType: Drag.Automatic
                 Drag.supportedActions: Qt.CopyAction
                 Drag.mimeData: ({ "text/uri-list": file.modelData + "\r\n" })
-                Press { name: "Take off the shelf"; anchors.right: parent.right; width: 22; height: 22; onClicked: Now.unpin(file.modelData); Sign { anchors.centerIn: parent; size: 12; source: "window-close-symbolic" } }
+                Press { name: "Take off the shelf"; anchors.right: parent.right; width: 26; height: 26; onClicked: Now.unpin(file.modelData); Sign { anchors.centerIn: parent; size: 12; source: "window-close-symbolic" } }
             }
         }
         Word { visible: Now.cfg.files.length > 0; x: 16; anchors { bottom: parent.bottom; bottomMargin: 14 } text: Now.cfg.files.length === 1 ? "1 file" : Now.cfg.files.length + " files"; font.pixelSize: 12; color: Now.dim }
@@ -158,7 +158,8 @@ Item {
             Repeater { model: Now.timing ? [Now.ends ? "Pause" : "Go on", "Stop"] : []
                 Press { required property int index; required property string modelData; name: modelData; width: 112; height: 34; onClicked: index ? Now.stopFocus() : Now.hold(); Rectangle { anchors.fill: parent; radius: 17; color: parent.index ? Now.well : Now.ink } Word { anchors.centerIn: parent; text: parent.modelData; font.weight: Font.DemiBold; color: parent.index ? Now.ink : Now.light ? "white" : "#111318" } } }
         }
-        Word { visible: !parent.goals.length; x: 142; y: 62; width: 300; wrapMode: Text.Wrap; text: "Write up to three goals in the settings, then tick them off here."; color: Now.dim }
+        Press { visible: !parent.goals.length; x: 134; y: 54; width: 312; height: 50; name: "Write up to three goals, then tick them off here."; onClicked: { root.isle.close(); Now.settings("goals"); }
+            Word { x: 8; width: 296; anchors.verticalCenter: parent.verticalCenter; wrapMode: Text.Wrap; text: parent.name; color: Now.dim; font.underline: parent.hovered } }
         Column {
             x: 140; y: 52
             Repeater { model: parent.parent.goals
@@ -179,9 +180,9 @@ Item {
                 Dial { anchors.horizontalCenter: parent.horizontalCenter; width: 66; height: 66; line: 6; value: one.value; ink: one.ink; Word { anchors.centerIn: parent; text: one.word; font { pixelSize: 16; weight: Font.DemiBold } } }
                 Word { anchors.horizontalCenter: parent.horizontalCenter; y: 69; text: one.name } }
             One { name: "Processor"; value: Now.cpu; word: Math.round(Now.cpu * 100) + "%" }
-            One { name: "Memory"; value: Now.ram; word: Math.round(Now.ram * 100) + "%"; ink: "#a86bff" }
-            One { visible: Now.heat > 0; name: "Heat"; value: Now.heat / 100; word: Now.heat + "°"; ink: Now.heat > 85 ? "#ff7a7a" : "#ffb020" }
-            One { visible: !!Now.battery; name: Now.charging ? "Charging" : "Battery"; value: Now.charge; word: Math.round(Now.charge * 100) + "%"; ink: Now.low ? "#ff7a7a" : "#2ce69b" }
+            One { name: "Memory"; value: Now.ram; word: Math.round(Now.ram * 100) + "%" }
+            One { visible: Now.heat > 0; name: "Heat"; value: Now.heat / 100; word: Now.heat + "°"; ink: Now.heat > 85 ? "#ff7a7a" : Now.glow }
+            One { visible: !!Now.battery; name: Now.charging ? "Charging" : "Battery"; value: Now.charge; word: Math.round(Now.charge * 100) + "%"; ink: Now.low ? "#ff7a7a" : Now.glow }
         }
         Row {
             anchors { bottom: parent.bottom; bottomMargin: 8 }
