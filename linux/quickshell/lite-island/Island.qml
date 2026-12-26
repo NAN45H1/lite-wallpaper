@@ -116,12 +116,12 @@ PanelWindow {
         Sheet {     // The other half of Twin
             id: twin
             x: main.x + main.width + 8 * main.apart - (1 - main.apart) * width
-            y: main.y; width: win.cfg.minimal ? 72 : 140; height: main.height
+            y: main.y; width: Math.max(60, half.width + 28); height: main.height
             visible: main.apart > 0.02
             opacity: main.apart
             back: back
             lit: win.hovered
-            Row { anchors.centerIn: parent; spacing: 9; opacity: main.apart
+            Row { id: half; anchors.centerIn: parent; spacing: 9; opacity: main.apart
                 Word { visible: win.cfg.clock && !win.cfg.minimal; anchors.verticalCenter: parent.verticalCenter; text: Qt.locale().toString(Now.date, "ddd d") }
                 Charge { anchors.verticalCenter: parent.verticalCenter } }
             Press { anchors.fill: parent; plain: true; name: "Open the island"; onClicked: win.show("") }
@@ -130,7 +130,7 @@ PanelWindow {
             id: main
             property bool called: false
             readonly property bool out: !win.tucks || called || win.open || win.face === "level"
-            property real apart: win.cfg.mode === "split" && win.face === "idle" ? 1 : 0
+            property real apart: win.cfg.mode === "split" && win.face === "idle" && half.width > 0 ? 1 : 0
             Behavior on apart { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
             x: Math.round((stage.width - width - (twin.width + 8) * apart) / 2)
             y: win.full ? win.cfg.tall + 6 : !out ? -height - 12 : win.notch || win.tucks ? 0 : 8
