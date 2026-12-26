@@ -22,7 +22,7 @@ Card {
             visible: !!card.sun?.rise
             width: 176; height: 90
             preferredRendererType: Shape.CurveRenderer
-            ShapePath { strokeColor: card.halo ? Qt.alpha(Look.halo, 0.5) : Qt.alpha(Look.ink, 0.25); strokeWidth: 5; fillColor: "transparent"; capStyle: ShapePath.RoundCap; PathAngleArc { centerX: 88; centerY: 88; radiusX: 80; radiusY: 80; startAngle: 180; sweepAngle: 180 } }
+            ShapePath { strokeColor: !card.up ? Qt.alpha(Look.ink, 0.45) : card.halo ? Qt.alpha(Look.halo, 0.5) : Qt.alpha(Look.ink, 0.25); strokeWidth: 5; fillColor: "transparent"; capStyle: ShapePath.RoundCap; PathAngleArc { centerX: 88; centerY: 88; radiusX: 80; radiusY: 80; startAngle: 180; sweepAngle: 180 } }
             ShapePath { strokeColor: card.up ? Look.accent : "transparent"; strokeWidth: 5; fillColor: "transparent"; capStyle: ShapePath.RoundCap; PathAngleArc { centerX: 88; centerY: 88; radiusX: 80; radiusY: 80; startAngle: 180; sweepAngle: 180 * Math.max(0.001, Math.min(1, card.part)) } }
         }
         Rectangle { visible: card.up; width: 22; height: 22; radius: 11; color: Look.highlight; border { width: 2; color: Look.halo } x: 88 - 80 * Math.cos(Math.PI * card.part) - 11; y: 88 - 80 * Math.sin(Math.PI * card.part) - 11 }
@@ -49,7 +49,7 @@ Card {
                     c.fill();
                 }
             }
-            Ink { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: Lib.moonName(card.age); font { pixelSize: 14; weight: Font.DemiBold } }
+            Ink { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: Lib.moonName(card.age); font { pixelSize: 15; weight: Font.DemiBold } }
         }
     }
 }

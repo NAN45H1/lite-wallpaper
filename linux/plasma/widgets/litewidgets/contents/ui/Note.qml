@@ -15,7 +15,6 @@ Card {
         contentHeight: edit.height
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height
-        layer { enabled: card.halo; smooth: true; textureSize: Qt.size(width * 2, height * 2); effect: Glow {} }
         Ink { visible: card.halo; width: edit.width; text: edit.text; wrapMode: Text.Wrap; font: edit.font }       // The thin edge, which a TextEdit has not got
         TextEdit {
             id: edit

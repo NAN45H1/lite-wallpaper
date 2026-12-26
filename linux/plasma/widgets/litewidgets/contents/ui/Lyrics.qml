@@ -80,7 +80,7 @@ Card {
             wrapMode: Text.Wrap
             text: modelData.words || "♪"
             color: away ? Look.ink : Look.accent
-            opacity: away === 0 ? 1 : away === 1 ? 0.75 : 0.3
+            opacity: away === 0 ? 1 : away === 1 ? 0.9 : away === 2 ? 0.6 : 0
             font { pixelSize: Plasmoid.configuration.lyricsSize; weight: Font.DemiBold }
             Behavior on opacity { NumberAnimation { duration: 250 } }
         }

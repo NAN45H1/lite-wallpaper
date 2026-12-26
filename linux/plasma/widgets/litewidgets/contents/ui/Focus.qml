@@ -29,7 +29,6 @@ Card {
     Ink { x: 22; y: 42; text: Lib.mmss(card.remains); color: Look.accent; font { family: Look.bigFamily; pixelSize: 56; weight: Look.bigWeight; letterSpacing: -2; features: { "tnum": 1 } } }
     Column {
         anchors { right: parent.right; rightMargin: 14; top: parent.top; topMargin: 30 }
-        layer { enabled: card.halo; smooth: true; textureSize: Qt.size(width * 2, height * 2); effect: Glow {} }
         Tap { size: 28; name: card.running ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"; text: card.running ? "Pause" : "Start"; onClicked: card.toggle() }
         Tap { anchors.horizontalCenter: parent.horizontalCenter; size: 20; enabled: card.running || card.resting || card.remains < card.whole; name: "edit-undo-symbolic"; text: "Start over"; onClicked: card.set({}) }
     }

@@ -25,7 +25,6 @@ Card {
     Item {
         anchors.fill: parent
         // Small numbers on a busy picture: a second halo
-        layer { enabled: card.halo; smooth: true; textureSize: Qt.size(width * 2, height * 2); effect: Glow {} }
         Row {
             x: 17; y: 60
             Repeater {

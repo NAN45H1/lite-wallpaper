@@ -8,6 +8,7 @@ import "lib.js" as Lib
 Card {
     id: card
     bare: true
+    twice: false      // The halos are on its parts
     Player { id: music; onMoved: card.tick() }
     readonly property bool idle: Look.idle(Screen.name)      // Screen is only known to items, not to the timer
     property real done: 0

@@ -5,6 +5,7 @@ import org.kde.plasma.plasmoid
 Card {
     id: card
     bare: true
+    twice: false      // Large letters
     readonly property string style: Plasmoid.configuration.clockStyle
     readonly property string hours: Qt.formatTime(clock.dateTime, Plasmoid.configuration.clock12 ? "h" : "HH")
     readonly property string time: hours + Qt.formatTime(clock.dateTime, ":mm")

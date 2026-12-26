@@ -26,7 +26,7 @@ Card {
                     ShapePath { strokeColor: ring.hot ? Look.warning : Look.accent; strokeWidth: 9; fillColor: "transparent"; capStyle: ShapePath.RoundCap; PathAngleArc { centerX: 44; centerY: 44; radiusX: 39; radiusY: 39; startAngle: -90; sweepAngle: 3.6 * ring.used } }
                 }
                 Ink { anchors.horizontalCenter: parent.horizontalCenter; y: 44 - height / 2; text: sensor.status === Sensors.Sensor.Ready ? Math.round(ring.used) + ring.about[2] : "–"; font { pixelSize: 22; weight: Font.DemiBold } }
-                Ink { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } text: ring.hot ? "Too hot" : ring.about[0]; font { pixelSize: 16; weight: Font.DemiBold } layer { enabled: card.halo; smooth: true; textureSize: Qt.size(width * 2, height * 2); effect: Glow {} } }
+                Ink { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } text: ring.hot ? "Too hot" : ring.about[0]; font { pixelSize: 16; weight: Font.DemiBold } }
             }
         }
     }

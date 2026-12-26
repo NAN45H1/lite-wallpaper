@@ -13,10 +13,11 @@ Item {
     readonly property color fill: paper.a > 0 ? paper : Qt.alpha(Look.tint, Look.shade / 100)
     // With hardly anything behind them the letters get a soft halo, so they stay readable on a busy picture
     readonly property bool halo: paper.a === 0 && Look.shadow || !shown || !frost.active && fill.a < 0.4
+    property bool twice: true       // A second halo over the first, for small letters on the brightest grass
     layer.enabled: halo
     layer.smooth: true
     layer.textureSize: Qt.size(width * 2, height * 2)
-    layer.effect: Glow {}
+    layer.effect: Glow { layer { enabled: card.twice; smooth: true; textureSize: Qt.size(width * 2, height * 2); effect: Glow {} } }
     readonly property real corners: Math.min(Look.corners, height / 2)
 
     Loader {
