@@ -160,25 +160,25 @@ PanelWindow {
                 Face {
                     of: "idle"
                     readonly property bool small: win.cfg.minimal || ["orb", "split"].includes(win.cfg.mode)
-                    Mascot { id: pal; x: parent.small && !hour.visible ? (parent.width - width) / 2 : 13; anchors.verticalCenter: parent.verticalCenter; size: 23; awake: win.hovered }
-                    Word { id: hour; visible: win.cfg.clock && !(win.cfg.mode === "orb" && win.cfg.minimal) && !(win.cfg.mode === "split" && win.cfg.minimal); x: parent.small ? parent.width - width - 14 : pal.x + (pal.visible ? pal.width + 10 : 2); anchors.verticalCenter: parent.verticalCenter; text: Now.oclock; font { pixelSize: 18; weight: Font.DemiBold } }
+                    Mascot { id: pal; x: parent.small && !hour.visible ? (parent.width - width) / 2 : 13; anchors.verticalCenter: parent.verticalCenter; size: 18; awake: win.hovered }
+                    Word { id: hour; visible: win.cfg.clock && !(win.cfg.mode === "orb" && win.cfg.minimal) && !(win.cfg.mode === "split" && win.cfg.minimal); x: parent.small ? parent.width - width - 14 : pal.x + (pal.visible ? pal.width + 10 : 2); anchors.verticalCenter: parent.verticalCenter; text: Now.oclock; font { pixelSize: 15; weight: Font.DemiBold } }
                     Row { visible: !parent.small; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } spacing: 10
-                        Word { visible: win.cfg.clock; anchors.verticalCenter: parent.verticalCenter; text: Qt.locale().toString(Now.date, "ddd d"); font.pixelSize: 15 }
+                        Word { visible: win.cfg.clock; anchors.verticalCenter: parent.verticalCenter; text: Qt.locale().toString(Now.date, "ddd d"); font.pixelSize: 14 }
                         Charge { anchors.verticalCenter: parent.verticalCenter } }
                 }
                 Face {
                     of: "music"
                     readonly property bool small: win.cfg.mode === "orb"
-                    Cover { id: art; x: parent.small || win.notch || win.tucks ? 6 : 14; anchors.verticalCenter: parent.verticalCenter; width: parent.height - 12; radius: parent.small ? width / 2 : 10 }
-                    Word { visible: win.cfg.clock && !parent.small && !win.cfg.minimal; anchors.centerIn: parent; text: Now.oclock; font { pixelSize: 18; weight: Font.DemiBold } }
-                    Bars { id: bars; height: 22; x: parent.width - 18 - width; anchors.verticalCenter: parent.verticalCenter }
+                    Cover { id: art; x: parent.small || win.notch || win.tucks ? 6 : 10; anchors.verticalCenter: parent.verticalCenter; width: parent.height - 12; radius: parent.small ? width / 2 : 7 }
+                    Word { visible: win.cfg.clock && !parent.small && !win.cfg.minimal; anchors.centerIn: parent; text: Now.oclock; font { pixelSize: 15; weight: Font.DemiBold } }
+                    Bars { id: bars; x: parent.width - 16 - width; anchors.verticalCenter: parent.verticalCenter }
                 }
                 Face {
                     of: "timer"
-                    Dial { visible: !Now.over; x: 10; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; value: Now.length ? Now.left / Now.length : 0 }
-                    Word { visible: !Now.over; x: 50; anchors.verticalCenter: parent.verticalCenter; text: Lib.clock(Now.left); font { pixelSize: 18; weight: Font.DemiBold; features: { "tnum": 1 } } }
+                    Dial { visible: !Now.over; x: 7; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; value: Now.length ? Now.left / Now.length : 0 }
+                    Word { visible: !Now.over; x: 38; anchors.verticalCenter: parent.verticalCenter; text: Lib.clock(Now.left); font { pixelSize: 15; weight: Font.DemiBold; features: { "tnum": 1 } } }
                     Word { visible: win.cfg.mode !== "orb" && !Now.over; anchors { right: parent.right; rightMargin: 15; verticalCenter: parent.verticalCenter } text: Now.resting ? "Break" : Now.ends ? "Focus" : "Paused" }
-                    Word { visible: Now.over; anchors.centerIn: parent; text: win.cfg.mode === "orb" ? "0:00" : Now.ending[1]; color: Now.glow; font { pixelSize: 16; weight: Font.DemiBold } }
+                    Word { visible: Now.over; anchors.centerIn: parent; text: win.cfg.mode === "orb" ? "0:00" : Now.ending[1]; color: Now.glow; font { pixelSize: 14; weight: Font.DemiBold } }
                 }
                 Face {
                     of: "level"

@@ -32,7 +32,7 @@ Singleton {
             property string glow: "buttercup"
             property int opacity: 78        // Percent
             property int scale: 100         // Percent
-            property int tall: 46           // Height when closed
+            property int tall: 34           // Height when closed
             property string font: ""        // Else the one of the Lite widgets
             property bool music: true
             property bool onlyPlaying: true
@@ -64,8 +64,41 @@ Singleton {
 
     // Colours
     // "Touch grass": moss glass, and buttercup for the one highlight
-    readonly property var grasses: ({ day: { soil: "#1f2b17", glass: "#24331a", quiet: "#394826", picked: "#61773b", edge: "#c0d76c", leaf: "#a1bb57", text: "#f6f9ea", second: "#c3cfae", highlight: "#ffe14d", warning: "#ff9c8a", shadow: "#18340a" } })
-    readonly property var grass: grasses.day
+    readonly property var daylight: ({ soil: "#1f2b17", glass: "#24331a", quiet: "#394826", picked: "#61773b", leaf: "#a1bb57", edge: "#c0d76c", text: "#f6f9ea", second: "#c3cfae", highlight: "#ffe14d", warning: "#ff9c8a", shadow: "#18340a" })
+    readonly property var moonlight: ({ soil: "#18271f", glass: "#1d3027", quiet: "#2f4a3c", picked: "#4a6f57", leaf: "#86ad84", edge: "#a9cfa0", text: "#e6efdf", second: "#a9bba6", highlight: "#f2e08a", warning: "#f0a08c", shadow: "#0f2417" })
+    readonly property var hues: night ? moonlight : daylight
+    component Fade: ColorAnimation { duration: 600 }
+    readonly property QtObject grass: QtObject {
+        property color soil: root.hues.soil; Behavior on soil { Fade {} }
+        property color glass: root.hues.glass; Behavior on glass { Fade {} }
+        property color quiet: root.hues.quiet; Behavior on quiet { Fade {} }
+        property color picked: root.hues.picked; Behavior on picked { Fade {} }
+        property color leaf: root.hues.leaf; Behavior on leaf { Fade {} }
+        property color edge: root.hues.edge; Behavior on edge { Fade {} }
+        property color text: root.hues.text; Behavior on text { Fade {} }
+        property color second: root.hues.second; Behavior on second { Fade {} }
+        property color highlight: root.hues.highlight; Behavior on highlight { Fade {} }
+        property color warning: root.hues.warning; Behavior on warning { Fade {} }
+        property color shadow: root.hues.shadow; Behavior on shadow { Fade {} }
+    }
+    // The touch-grass command changes day and night for the whole desktop and notes it here
+    property bool night: false
+    property string when: "auto"            // or "day", "night"
+    property bool switches: false           // The command is there
+    readonly property string switcher: home + "/.local/bin/touch-grass"
+    FileView { path: root.switcher; printErrors: false; onLoaded: root.switches = true }
+    FileView {
+        id: hour
+        path: (Quickshell.env("XDG_CONFIG_HOME") || root.home + "/.config") + "/touch-grass.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: { try { const s = JSON.parse(text()); root.night = s.active === "night"; root.when = s.mode ?? "auto"; } catch (e) { console.warn("touch-grass.json:", e.message); } }
+        onLoadFailed: { root.night = false; root.when = "auto"; }
+    }
+    // The first time the file is not there yet, so it is looked for afterwards
+    function turn(to) { when = to; change.exec([switcher, to]); }
+    Process { id: change; onExited: hour.reload() }
     readonly property bool moss: cfg.surface === "moss"
     readonly property color glow: cfg.glow === "auto" ? strongest(song ? cover.colors : []) ?? strongest(walls.colors) ?? "#7a8cff" : glows.find(g => g[0] === cfg.glow)?.[2] ?? grass.highlight
     function strongest(all) {
@@ -84,7 +117,7 @@ Singleton {
     readonly property var sheet: {
         const o = cfg.opacity / 100, c = Qt.color;
         switch (cfg.surface) {
-        case "moss": return [false, Qt.alpha(c(grass.glass), 0.55 + 0.4 * o), Qt.alpha(c(grass.edge), 0.28)];
+        case "moss": return [false, Qt.alpha(grass.glass, 0.55 + 0.4 * o), Qt.alpha(grass.edge, night ? 0.24 : 0.28)];
         case "glass": return [true, Qt.alpha(c("#12141a"), 0.2 + 0.5 * o), Qt.rgba(1, 1, 1, 0.22)];
         case "adaptive": return [true, Qt.alpha(light ? c("#f6f8fc") : Lib.mix(c("#141720"), glow, 0.18), 0.3 + 0.55 * o), Qt.alpha(ink, 0.2)];
         case "clear": return [true, Qt.alpha(c("#000000"), 0.4 * o), Qt.rgba(1, 1, 1, 0.3)];
@@ -190,7 +223,7 @@ Singleton {
     function focus(minutes, rest) { resting = !!rest; if (!rest) worked = minutes; over = false; length = left = minutes * 60; ends = Date.now() + left * 1000; }
     function hold() { if (ends) { left = Math.max(1, (ends - Date.now()) / 1000); ends = 0; } else ends = Date.now() + left * 1000; }
     function stopFocus() { left = ends = 0; over = false; }
-    readonly property var ending: resting ? ["The break is over.", "Back to it?"] : ["Time's up.", "Go touch grass."]
+    readonly property var ending: resting ? ["The break is over.", "Back to it?"] : ["Time's up.", night && moss ? "Go dream of grass." : "Go touch grass."]
     Timer { interval: 1000; repeat: true; running: root.ends > 0; onTriggered: { root.left = Math.max(0, (root.ends - Date.now()) / 1000); if (!root.left) { root.ends = 0; root.over = true; root.run(["notify-send", "-a", "Dynamic Island", "-i", "chronometer", root.ending.join(" "), Math.round(root.length / 60) + " minutes done"]); } } }
     property var reached: []        // Goals done, until the next login
 

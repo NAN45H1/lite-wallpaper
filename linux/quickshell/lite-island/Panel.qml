@@ -89,8 +89,15 @@ Item {
 
     Component { id: controls; Column {
         spacing: 8
-        Level { visible: Now.cfg.brightness && Now.bright01 >= 0; width: parent.width; name: "Brightness"; icon: "brightness-high-symbolic"; value: Math.max(0, Now.bright01); onMoved: to => Now.setBright(to) }
-        Level { visible: Now.cfg.volume && !!Now.sound; width: parent.width; name: "Volume"; icon: Now.soundIcon; value: Now.loud; onMoved: to => Now.setLoud(to) }
+        Row {
+            id: levels
+            spacing: 8
+            readonly property bool dims: Now.cfg.brightness && Now.bright01 >= 0
+            readonly property bool sounds: Now.cfg.volume && !!Now.sound
+            readonly property real each: dims && sounds ? 222 : 452
+            Level { visible: levels.dims; width: levels.each; name: "Brightness"; icon: "brightness-high-symbolic"; value: Math.max(0, Now.bright01); onMoved: to => Now.setBright(to) }
+            Level { visible: levels.sounds; width: levels.each; name: "Volume"; icon: Now.soundIcon; value: Now.loud; onMoved: to => Now.setLoud(to) }
+        }
         Row {
             visible: Now.cfg.actions
             component Act: Press { property string icon; width: 452 / 5; height: 54
@@ -100,8 +107,18 @@ Item {
             Act { name: Now.frozen ? "Move" : "Freeze"; icon: Now.frozen ? "media-playback-start-symbolic" : "media-playback-pause-symbolic"; onClicked: Now.freeze() }
             Act { name: "Next picture"; icon: "media-skip-forward-symbolic"; onClicked: Now.run(["litewallpaper-runtime", "--next"]) }
             Act { name: "Lock"; icon: "lock-symbolic"; onClicked: parent.go(["loginctl", "lock-session"]) }
-            Act { name: "Screenshot"; icon: "camera-photo-symbolic"; onClicked: parent.go(["spectacle", "-r"]) }
+            // Both freeze the screen, so the island closes first
+            Act { name: "Screenshot"; icon: "camera-photo-symbolic"; onClicked: parent.go(["sh", "-c", "sleep 0.4; s=$HOME/.config/quickshell/snapshot/snapshot; [ -x $s ] && exec $s; exec spectacle -r"]) }
             Act { name: "Wallpaper"; icon: "image-x-generic-symbolic"; onClicked: parent.go(["litewallpaper"]) }
+        }
+        Row {
+            visible: Now.switches
+            spacing: 8
+            Repeater { model: [["auto", "Auto"], ["day", "Day"], ["night", "Night"]]
+                Press { required property var modelData; readonly property bool on: Now.when === modelData[0]; name: modelData[1]; width: 436 / 3; height: 32; onClicked: Now.turn(modelData[0])
+                    Accessible.role: Accessible.RadioButton; Accessible.checked: on
+                    Rectangle { anchors.fill: parent; radius: 16; color: !parent.on ? Now.well : Now.moss ? Now.grass.picked : Now.ink }
+                    Word { anchors.centerIn: parent; text: parent.name; color: parent.on && !Now.moss ? Now.under : Now.ink; font.weight: Font.DemiBold } } }
         }
     } }
 
@@ -164,9 +181,9 @@ Item {
             Word { text: Now.ending[0]; font { pixelSize: 19; weight: Font.DemiBold } }
             Word { y: 26; text: Now.ending[1]; color: Now.glow; font { pixelSize: 19; weight: Font.DemiBold } }
             Row { x: -4; y: 62; spacing: 8
-                Repeater { model: Now.resting ? ["Focus again", "Done"] : ["5 min break", "Again"]
+                Repeater { model: Now.resting ? ["Focus again", "Done"] : Now.night && Now.moss ? ["Good night"] : ["5 min break", "Again"]
                     Press { required property int index; required property string modelData; name: modelData; width: index ? 86 : 134; height: 36
-                        onClicked: if (Now.resting) index ? Now.stopFocus() : Now.focus(Now.worked); else index ? Now.focus(Now.worked) : Now.focus(5, true)
+                        onClicked: if (Now.resting) index ? Now.stopFocus() : Now.focus(Now.worked); else if (index) Now.focus(Now.worked); else if (Now.night && Now.moss) root.isle.close(); else Now.focus(5, true)
                         Rectangle { anchors.fill: parent; radius: 18; color: parent.index ? Now.well : Now.glow } Word { anchors.centerIn: parent; text: parent.modelData; color: parent.index ? Now.ink : Now.under; font { pixelSize: 14; weight: Font.DemiBold } } } } }
         }
         Press { visible: !parent.goals.length && !Now.over; x: 134; y: 54; width: 312; height: 50; name: "Write up to three goals, then tick them off here."; onClicked: { root.isle.close(); Now.settings("goals"); }

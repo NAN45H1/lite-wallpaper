@@ -62,7 +62,7 @@ FloatingWindow {
             Choice { key: "font"; options: [["", "Same as the widgets"]].concat(["Rubik", "Inter", "Space Grotesk", "Noto Sans"].filter(f => f === "Rubik" || Qt.fontFamilies().includes(f)).map(f => [f, f])) }
             Item { width: 1; height: 12 }
             Range { key: "opacity"; text: "Opacity"; unit: "%"; from: 0; to: 100 }
-            Range { key: "tall"; text: "Height, closed"; unit: ""; from: 40; to: 60 }
+            Range { key: "tall"; text: "Height, closed"; unit: ""; from: 32; to: 48 }
             Head { text: "What it shows" }
             Flow {
                 width: parent.width; spacing: 8

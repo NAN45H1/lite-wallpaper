@@ -2,9 +2,9 @@
 
 // Width and height of the closed island
 function size(mode, state, tall, minimal) {
-    const h = Math.max(40, Math.min(60, tall));
+    const h = Math.max(32, Math.min(48, tall));
     if (state === "open") return [500, 212];
-    if (state === "level") return [300, h];
+    if (state === "level") return [300, Math.max(38, h)];
     if (mode === "orb") return [state === "timer" ? 130 : state === "idle" && minimal ? h : 116, h];
     if (minimal) return [state === "timer" ? 230 : state === "music" ? 150 : mode === "split" ? h + 10 : 116, h];
     // As wide with music or a timer as without, so it does not jump
