@@ -75,7 +75,7 @@ PanelWindow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 height: parent.height; spacing: 9
                 Bars { visible: Now.song; height: 13; anchors.verticalCenter: parent.verticalCenter }
-                Word { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 360); text: Now.timing ? Lib.clock(Now.left) : Now.song ? Now.player.trackTitle + (Now.player.trackArtist ? "  ·  " + Now.player.trackArtist : "") : ""; font.weight: Font.DemiBold }
+                Word { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 360); visible: Now.timing; text: Lib.clock(Now.left); font.weight: Font.DemiBold }
             }
             Row {
                 anchors { right: parent.right; rightMargin: 14 }
@@ -168,7 +168,6 @@ PanelWindow {
                     of: "music"
                     readonly property bool small: win.cfg.mode === "orb"
                     Cover { id: art; x: 6; anchors.verticalCenter: parent.verticalCenter; width: parent.height - 12; radius: parent.small ? width / 2 : 7 }
-                    Word { visible: !parent.small; x: art.x + art.width + 10; width: bars.x - x - 10; anchors.verticalCenter: parent.verticalCenter; text: Now.player?.trackTitle ?? ""; font { pixelSize: 14; weight: Font.DemiBold } }
                     Bars { id: bars; x: parent.width - 14 - width; anchors.verticalCenter: parent.verticalCenter }
                 }
                 Face {
@@ -179,8 +178,9 @@ PanelWindow {
                 }
                 Face {
                     of: "level"
+                    id: popup
                     property var last: null
-                    Connections { target: Now; function onShownChanged() { if (Now.shown) parent.last = Now.shown; } }
+                    Connections { target: Now; function onShownChanged() { if (Now.shown) popup.last = Now.shown; } }
                     Level { x: 4; y: 4; width: parent.width - 8; height: parent.height - 8; icon: parent.last?.icon ?? ""; value: parent.last?.value ?? 0; enabled: false }
                 }
                 Loader {

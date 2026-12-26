@@ -7,7 +7,7 @@ function size(mode, state, tall, minimal) {
     if (state === "level") return [300, Math.max(38, h)];
     if (mode === "orb") return state === "idle" ? [minimal ? h : 96, h] : [state === "timer" ? 112 : 96, h];
     if (state === "timer") return [230, h];
-    if (state === "music") return [minimal ? 200 : 260, h];
+    if (state === "music") return [108, h];
     if (mode === "split") return [minimal ? 44 : 112, h];
     return [minimal ? 96 : 226, h];
 }

@@ -17,7 +17,8 @@ ShellRoot {
         function focus(minutes: int): void { Now.focus(minutes); }
         function state(): string { return JSON.stringify(all.instances.map(i => i.report())); }
     }
-    Connections { target: Now; function onSettings(part) { window.active = true; window.item.visible = true; window.item.go(part); } }
+    // A closed window cannot be shown again and an open one may be behind others, so a new one is made every time
+    Connections { target: Now; function onSettings(part) { window.active = false; window.active = true; window.item.go(part); } }
     LazyLoader { id: window; Settings {} }
     Variants {
         id: all

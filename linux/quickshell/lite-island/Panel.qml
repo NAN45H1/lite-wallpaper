@@ -181,8 +181,8 @@ Item {
                 Word { anchors.horizontalCenter: parent.horizontalCenter; y: 69; text: one.name } }
             One { name: "Processor"; value: Now.cpu; word: Math.round(Now.cpu * 100) + "%" }
             One { name: "Memory"; value: Now.ram; word: Math.round(Now.ram * 100) + "%" }
-            One { visible: Now.heat > 0; name: "Heat"; value: Now.heat / 100; word: Now.heat + "°"; ink: Now.heat > 85 ? "#ff7a7a" : Now.glow }
-            One { visible: !!Now.battery; name: Now.charging ? "Charging" : "Battery"; value: Now.charge; word: Math.round(Now.charge * 100) + "%"; ink: Now.low ? "#ff7a7a" : Now.glow }
+            One { visible: Now.heat > 0; name: Now.heat > 85 ? "Too hot" : "Heat"; value: Now.heat / 100; word: Now.heat + "°"; ink: Now.heat > 85 ? "#ff7a7a" : Now.glow }
+            One { visible: !!Now.battery; name: Now.charging ? "Charging" : Now.low ? "Low battery" : "Battery"; value: Now.charge; word: Math.round(Now.charge * 100) + "%"; ink: Now.low ? "#ff7a7a" : Now.glow }
         }
         Row {
             anchors { bottom: parent.bottom; bottomMargin: 8 }
