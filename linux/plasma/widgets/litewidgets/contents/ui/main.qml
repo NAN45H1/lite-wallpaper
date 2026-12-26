@@ -7,9 +7,10 @@ PlasmoidItem {
     id: root
     // Each widget: file, width, height. It is drawn at that size, then scaled to what the person dragged it to.
     readonly property var kind: ({
-        dayclock: ["DayClock.qml", 520, 190], calendar: ["MonthCard.qml", 300, 300], weather: ["Weather.qml", 330, Plasmoid.configuration.forecast ? 210 : 120],
+        dayclock: ["DayClock.qml"].concat(({ pill: [340, 76], flip: [300, 160], dial: [220, 220], dots: [340, 120], words: [360, 210], binary: [230, 190], kanji: [230, 230] })[Plasmoid.configuration.clockStyle] ?? [520, 190]), calendar: ["MonthCard.qml", 300, 300], weather: ["Weather.qml", 330, Plasmoid.configuration.forecast ? 210 : 120],
         music: ["Music.qml", 320, 184], lyrics: ["Lyrics.qml", 460, 200], rings: ["Rings.qml", 24 + 108 * Math.max(1, Plasmoid.configuration.rings.length), 148],
         tasks: ["Tasks.qml", 290, 280], note: ["Note.qml", 280, 220], focus: ["Focus.qml", 270, 170], countdown: ["Countdown.qml", 270, 170],
+        world: ["World.qml", 320, 30 + 46 * Math.max(1, Plasmoid.configuration.zones.length)], progress: ["Progress.qml", 320, 170], sun: ["Sun.qml", 330, 190],
         habits: ["Habits.qml", 380, 62 + 40 * Math.max(1, Plasmoid.configuration.habits.length)], quote: ["Quote.qml", 380, 150]
     })[Plasmoid.pluginName.split(".").pop()]
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground

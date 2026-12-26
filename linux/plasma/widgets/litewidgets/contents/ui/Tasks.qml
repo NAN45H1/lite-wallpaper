@@ -35,7 +35,7 @@ Card {
                 border { width: task.modelData.done ? 0 : 2; color: Look.ink }
                 Kirigami.Icon { visible: !!task.modelData.done; anchors.centerIn: parent; width: 14; height: 14; source: "checkmark-symbolic"; isMask: true; color: Look.on(Look.accent) }
             }
-            Ink { id: words; x: 38; y: 7; width: parent.width - 38 - 32; wrapMode: Text.Wrap; text: task.modelData.text; opacity: task.modelData.done ? 0.75 : 1; font { pixelSize: 17; weight: Font.DemiBold; strikeout: !!task.modelData.done } }
+            Ink { id: words; x: 38; y: 7; width: parent.width - 38 - 32; wrapMode: Text.Wrap; text: task.modelData.text; font { pixelSize: 17; weight: Font.DemiBold; strikeout: !!task.modelData.done } }
             Tap { anchors.right: parent.right; size: 14; visible: task.over; name: "window-close-symbolic"; text: "Delete"; onClicked: card.save(card.tasks.filter((t, i) => i !== task.index)) }
         }
     }

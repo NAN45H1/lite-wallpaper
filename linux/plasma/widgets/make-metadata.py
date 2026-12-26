@@ -15,6 +15,9 @@ WIDGETS = {
     "focus": ("Lite Focus Timer", "Time to work, then a break", "chronometer"),
     "countdown": ("Lite Countdown", "The days until something you look forward to", "view-calendar-upcoming-events"),
     "habits": ("Lite Habits", "What you do every day, and for how many days in a row", "checkmark"),
+    "world": ("Lite World Clocks", "The time in other places", "globe"),
+    "progress": ("Lite Year Progress", "How much of the day, month and year is over", "view-calendar-timeline"),
+    "sun": ("Lite Sun and Moon", "Sunrise, sunset and the moon", "weather-clear-night"),
     "quote": ("Lite Quote", "Another quote every day, or your own", "format-text-blockquote"),
 }
 

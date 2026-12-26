@@ -39,7 +39,7 @@ const digits = {
     "4": "00010 00110 01010 10010 11111 00010 00010", "5": "11111 10000 11110 00001 00001 10001 01110",
     "6": "01110 10000 10000 11110 10001 10001 01110", "7": "11111 00001 00010 00100 01000 01000 01000",
     "8": "01110 10001 10001 01110 10001 10001 01110", "9": "01110 10001 10001 01111 00001 00001 01110",
-    "-": "0000 0000 0000 1111 0000 0000 0000", "°": "010 101 010 000 000 000 000"
+    "-": "0000 0000 0000 1111 0000 0000 0000", ":": "0 0 1 0 1 0 0", "°": "010 101 010 000 000 000 000"
 };
 const skies = {
     clear: "0000100000 0100000100 0001110000 0011111000 1011111010 0011111000 0001110000 0100000100 0000100000",
@@ -98,3 +98,32 @@ function quotes(text) {
     return own.length ? own : sayings;
 }
 function quote(all, n) { return all[(n % all.length + all.length) % all.length]; }
+
+// "twenty five / past / four", to the nearest five minutes
+function spoken(h, m) {
+    const names = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"], five = Math.round(m / 5) % 12, hour = names[(h + (m > 32 ? 1 : 0)) % 12];
+    if (five === 0) return ["it is", hour, "o'clock"];
+    const part = ["", "five", "ten", "a quarter", "twenty", "twenty five", "half"][five > 6 ? 12 - five : five];
+    return ["it is " + part, five > 6 ? "to" : "past", hour];
+}
+// How much of the day, month and year is over, 0 to 1
+function gone(now) {
+    const y = now.getFullYear(), m = now.getMonth(), of = (a, b) => (now - a) / (b - a);
+    return [of(new Date(y, m, now.getDate()), new Date(y, m, now.getDate() + 1)), of(new Date(y, m, 1), new Date(y, m + 1, 1)), of(new Date(y, 0, 1), new Date(y + 1, 0, 1))];
+}
+// Sunrise and sunset of a day as dates, to a few minutes; or { always: "up" } or "down" near the poles
+function sun(day, latitude, longitude) {
+    const r = Math.PI / 180, noon = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), 12), n = (noon - Date.UTC(day.getFullYear(), 0, 0, 12)) / 864e5, b = 2 * Math.PI * (n - 81) / 365;
+    const tilt = -23.44 * Math.cos(2 * Math.PI * (n + 10) / 365.25) * r, late = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+    const half = (Math.sin(-0.833 * r) - Math.sin(latitude * r) * Math.sin(tilt)) / (Math.cos(latitude * r) * Math.cos(tilt));
+    if (Math.abs(half) > 1) return { always: half > 1 ? "down" : "up" };
+    const middle = noon - longitude * 240000 - late * 60000, w = Math.acos(half) / r * 240000;
+    return { rise: new Date(middle - w), set: new Date(middle + w) };
+}
+// The age of the moon, 0 to 1: new, half, full, half, new
+function moon(now) { const a = (now.getTime() / 864e5 - 10962.6) / 29.530588853; return a - Math.floor(a); }
+function moonName(age) { return ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"][Math.round(age * 8) % 8]; }
+// "Asia/Ho_Chi_Minh" as "Ho Chi Minh"
+function town(zone) { return zone.split("/").pop().replace(/_/g, " "); }
+// 4 binary digits, the largest first
+function bits(n) { return [8, 4, 2, 1].map(b => (n & b) > 0); }

@@ -10,6 +10,7 @@ Card {
     readonly property string time: hours + Qt.formatTime(clock.dateTime, ":mm")
     function day(f) { return Qt.locale().toString(clock.dateTime, f); }
     Clock { id: clock }
+    Loader { anchors.fill: parent; active: ["pill", "flip", "dial", "dots", "words", "binary", "kanji"].includes(card.style); source: active ? "Face.qml" : ""; onLoaded: { item.card = card; } }
     Column {
         visible: card.style === "day"
         anchors.centerIn: parent

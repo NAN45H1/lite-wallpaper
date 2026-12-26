@@ -1,6 +1,6 @@
 // node test.cjs
 const fs = require("fs"), a = require("assert");
-const L = new Function(fs.readFileSync(__dirname + "/litewidgets/contents/ui/lib.js", "utf8").replace(/^\.pragma.*/, "") + ";return { lyrics, lineAt, closest, month, sky, skies, skyNames, dots, icon, shade, date, until, streak, week, key, mmss, quote, quotes, load }")();
+const L = new Function(fs.readFileSync(__dirname + "/litewidgets/contents/ui/lib.js", "utf8").replace(/^\.pragma.*/, "") + ";return { lyrics, lineAt, closest, month, sky, skies, skyNames, dots, icon, shade, date, until, streak, week, key, mmss, quote, quotes, load, spoken, gone, sun, moon, moonName, town, bits }")();
 const l = L.lyrics("[ar:x]\n[00:10.50]two\n[00:01.00][01:00]one\n[00:20.00]\nno time");
 a.deepEqual(l, [{ at: 1000, words: "one" }, { at: 10500, words: "two" }, { at: 20000, words: "" }, { at: 60000, words: "one" }]);
 a.deepEqual([0, 1000, 10499, 10500, 99999].map(t => L.lineAt(l, t)), [-1, 0, 0, 1, 3]); a.equal(L.lineAt([], 5), -1); a.deepEqual(L.lyrics(null), []);
@@ -19,4 +19,10 @@ a.equal(L.streak(["2026-12-24", "2026-12-25"], now), 2); a.equal(L.streak(["2026
 a.deepEqual([0, 1, 59999, 60000, 1500000, 6000000].map(L.mmss), ["0:00", "0:01", "1:00", "1:00", "25:00", "100:00"]);
 a.deepEqual(L.quotes("Well-made — Me\n\n Just words "), [["Well-made", "Me"], ["Just words", ""]]); for (let i = -3; i < 40; i++) a(L.quote(L.quotes(""), i)[1]);
 a.deepEqual(L.load("nonsense", []), []); a.deepEqual(L.load('[{"text":"a"}]', []), [{ text: "a" }]);
+a.deepEqual(L.spoken(16, 0), ["it is", "four", "o'clock"]); a.deepEqual(L.spoken(16, 26), ["it is twenty five", "past", "four"]); a.deepEqual(L.spoken(23, 45), ["it is a quarter", "to", "twelve"]); a.deepEqual(L.spoken(11, 58), ["it is", "twelve", "o'clock"]); a.deepEqual(L.spoken(4, 32), ["it is half", "past", "four"]); a.deepEqual(L.spoken(4, 33), ["it is twenty five", "to", "five"]);
+a.deepEqual(L.gone(new Date(2026, 6, 1, 12)).map(x => x.toFixed(2)), ["0.50", "0.02", "0.50"]);
+const at = (d, h, m) => a(Math.abs(d - Date.UTC(2026, d.getUTCMonth(), d.getUTCDate(), h, m)) < 6 * 6e4, d.toISOString()), hel = L.sun(new Date(2026, 11, 26), 60.17, 24.94), eq = L.sun(new Date(2026, 2, 20), 0, 0);
+at(hel.rise, 7, 24); at(hel.set, 13, 17); at(eq.rise, 6, 4); at(eq.set, 18, 11); a.equal(L.sun(new Date(2026, 11, 26), 69.9, 27).always, "down"); a.equal(L.sun(new Date(2026, 5, 21), 69.9, 27).always, "up");
+a.equal(L.moonName(L.moon(new Date(Date.UTC(2026, 11, 24, 1)))), "Full moon"); a.equal(L.moonName(L.moon(new Date(Date.UTC(2026, 7, 12, 17)))), "New moon");
+a.equal(L.town("Asia/Ho_Chi_Minh"), "Ho Chi Minh"); a.deepEqual(L.bits(9), [true, false, false, true]);
 console.log("ok");

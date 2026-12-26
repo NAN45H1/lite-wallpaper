@@ -31,6 +31,7 @@ KCM.SimpleKCM {
     property alias cfg_eventDate: eventDate.text
     property var cfg_habits
     property alias cfg_quotes: quotes.text
+    property var cfg_zones
     readonly property string kind: Plasmoid.pluginName.split(".").pop()
     property var towns: []
     property string note: ""
@@ -55,7 +56,7 @@ KCM.SimpleKCM {
         }
         Choice { Kirigami.FormData.label: "Glass behind it:"; now: page.cfg_card; onChosen: v => page.cfg_card = v; model: [{ text: "Automatic", value: "" }, { text: "Always", value: "on" }, { text: "Never", value: "off" }] }
 
-        Choice { visible: page.kind === "dayclock"; Kirigami.FormData.label: "Style:"; now: page.cfg_clockStyle; onChosen: v => page.cfg_clockStyle = v; model: [{ text: "Big weekday", value: "day" }, { text: "Big time", value: "time" }, { text: "Hours and minutes apart", value: "split" }, { text: "Classic letters", value: "serif" }] }
+        Choice { visible: page.kind === "dayclock"; Kirigami.FormData.label: "Style:"; now: page.cfg_clockStyle; onChosen: v => page.cfg_clockStyle = v; model: [{ text: "Big weekday", value: "day" }, { text: "Big time", value: "time" }, { text: "Hours and minutes apart", value: "split" }, { text: "Classic letters", value: "serif" }, { text: "One line", value: "pill" }, { text: "Flip clock", value: "flip" }, { text: "Hands", value: "dial" }, { text: "Dots", value: "dots" }, { text: "In words", value: "words" }, { text: "Binary", value: "binary" }, { text: "Japanese day", value: "kanji" }] }
         QQC2.CheckBox { id: twelve; visible: page.kind === "dayclock"; text: "12-hour clock" }
 
         Choice { visible: page.kind === "calendar"; Kirigami.FormData.label: "Week starts on:"; now: String(page.cfg_weekStart); onChosen: v => page.cfg_weekStart = v; model: [{ text: "As in your language", value: -1 }, { text: "Monday", value: 1 }, { text: "Sunday", value: 0 }] }
@@ -93,14 +94,21 @@ KCM.SimpleKCM {
             onTextChanged: { const l = [...new Set(text.split("\n").map(t => t.trim()).filter(t => t))]; if (activeFocus) page.cfg_habits = l; }
         }
 
+        QQC2.TextArea {
+            visible: page.kind === "world"; Kirigami.FormData.label: "One time zone on each line:"; implicitWidth: 260; implicitHeight: 130
+            Component.onCompleted: text = (page.cfg_zones ?? []).join("\n")
+            onTextChanged: if (activeFocus) page.cfg_zones = [...new Set(text.split("\n").map(t => t.trim().replace(/ /g, "_")).filter(t => t))].slice(0, 6)
+        }
+        QQC2.Label { visible: page.kind === "world"; text: "Such as Asia/Ho_Chi_Minh or Europe/Helsinki" }
+
         QQC2.TextArea { id: quotes; visible: page.kind === "quote"; Kirigami.FormData.label: "Your own quotes, one on each line:"; placeholderText: "Words — Who said it"; implicitWidth: 380; implicitHeight: 160; wrapMode: TextEdit.Wrap }
 
         QQC2.CheckBox { id: forecast; visible: page.kind === "weather"; text: "Show the next days" }
         QQC2.CheckBox { id: dotted; visible: page.kind === "weather"; text: "Made of dots" }
         QQC2.CheckBox { id: fahrenheit; visible: page.kind === "weather"; text: "Fahrenheit" }
-        QQC2.Label { visible: page.kind === "weather"; Kirigami.FormData.label: "Town:"; text: page.cfg_town || "Not chosen yet" }
+        QQC2.Label { visible: ["weather", "sun"].includes(page.kind); Kirigami.FormData.label: "Town:"; text: page.cfg_town || "Not chosen yet" }
         RowLayout {
-            visible: page.kind === "weather"
+            visible: ["weather", "sun"].includes(page.kind)
             // Enter must not reach the window, which would close
             QQC2.TextField { id: name; placeholderText: "Name of your town"; Keys.onReturnPressed: go.click(); Keys.onEnterPressed: go.click() }
             QQC2.Button { id: go; text: "Search"; enabled: name.text.trim() !== ""; onClicked: page.search() }

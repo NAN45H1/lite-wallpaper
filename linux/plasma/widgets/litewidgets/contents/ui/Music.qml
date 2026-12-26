@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "lib.js" as Lib
@@ -10,7 +11,7 @@ Card {
     Player { id: music; onMoved: card.tick() }
     property real done: 0
     function tick() { done = music.length > 0 ? Math.min(1, music.now() / music.length) : 0; }
-    Timer { running: music.playing; repeat: true; interval: 1000; onTriggered: card.tick() }
+    Timer { running: music.playing; repeat: true; interval: Look.idle(Screen.name) ? 5000 : 250; onTriggered: card.tick() }       // The grass grows about a pixel in a second
 
     // With nothing to play it steps back after a moment, but stays to be moved while the desktop is edited
     opacity: music.track || away.running || Plasmoid.containment?.corona?.editMode ? 1 : 0
@@ -47,14 +48,14 @@ Card {
             fillMode: Image.PreserveAspectCrop
         }
         Column {
+            layer { enabled: card.halo; smooth: true; textureSize: Qt.size(width * 2, height * 2); effect: Glow {} }        // A second halo, for the brightest grass
             anchors { left: cover.right; leftMargin: 16; right: parent.right; verticalCenter: cover.verticalCenter }
             Ink { id: title; width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; lineHeight: 23; lineHeightMode: Text.FixedHeight; text: card.shown.track || "Nothing playing"; font { pixelSize: 19; weight: Font.DemiBold } }
             Item { width: 1; height: 2 }
-            Ink { width: parent.width; elide: Text.ElideRight; visible: text !== "" && (card.parent?.scale ?? 1) >= 0.75; text: card.shown.artist; font { pixelSize: 14; weight: Font.DemiBold } }
+            Ink { width: parent.width; elide: Text.ElideRight; visible: text !== "" && (card.parent?.scale ?? 1) >= 0.75; text: card.shown.artist; font { pixelSize: 16; weight: Font.DemiBold } }
             Row {
                 visible: Plasmoid.configuration.buttons
                 x: -(place - 20) / 2       // The first sign is in line with the words
-                layer { enabled: card.halo; smooth: true; textureSize: Qt.size(width * 2, height * 2); effect: Glow {} }        // Thin signs need a second halo
                 readonly property int place: title.lineCount > 1 ? 32 : 36
                 component Key: Tap { implicitWidth: parent.place; implicitHeight: parent.place }
                 Key { name: "media-skip-backward-symbolic"; text: "Previous song"; enabled: !!music.player?.canGoPrevious; onClicked: music.player.Previous() }
@@ -64,7 +65,7 @@ Card {
         }
         Grass {
             id: bar
-            y: 124; width: parent.width; height: 38
+            y: 128; width: parent.width; height: 38
             visible: music.length > 0
             part: card.done
             Accessible.role: Accessible.ProgressBar

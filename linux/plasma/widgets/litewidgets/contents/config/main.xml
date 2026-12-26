@@ -29,5 +29,6 @@
     <entry name="habits" type="StringList"><default>Read,Walk,Sleep early</default></entry>
     <entry name="habitDays" type="String"><default>{}</default></entry>
     <entry name="quotes" type="String"><default></default></entry>
+    <entry name="zones" type="StringList"><default>Europe/London,Asia/Tokyo,America/New_York</default></entry>
   </group>
 </kcfg>
