@@ -16,7 +16,9 @@ Item {
     property alias accent: saved.accent
     property alias font: saved.font
     property alias shadow: saved.shadow
-    readonly property string family: Qt.fontFamilies().includes(font) ? font : Qt.application.font.family
+    // A thin cut of a font, such as "Cascadia Code Light", ignores how bold the text should be, so its full family is taken
+    readonly property string family: { const all = Qt.fontFamilies(), full = font.replace(/ (Extra|Semi|Ultra|Demi)?(Thin|Light)$/i, ""); return full !== font && all.includes(full + " SemiBold") ? full + " SemiBold" : all.includes(full) ? full : all.includes(font) ? font : Qt.application.font.family; }
+    readonly property color halo: ink.hslLightness > 0.5 ? "#0b1a08" : "#ffffff"
     readonly property var presets: [
         ["Glass", { blur: 70, tint: "#0c120e", shade: 34, corners: 26, edge: true, ink: "#ffffff", accent: "#ffffff", font: "Rubik", shadow: false }],
         ["Light", { blur: 80, tint: "#ffffff", shade: 62, corners: 26, edge: true, ink: "#16181d", accent: "#16181d", font: "Rubik", shadow: false }],

@@ -9,6 +9,11 @@ Item {
     id: card
     property bool bare: false       // Without glass, unless the widget's settings say otherwise
     readonly property bool shown: Plasmoid.configuration.card === "on" || !bare && Plasmoid.configuration.card !== "off"
+    // Without frosted glass the letters get a soft halo, so they stay readable on a busy picture
+    layer.enabled: Look.shadow || !frost.active
+    layer.smooth: true
+    layer.textureSize: Qt.size(width * 2, height * 2)
+    layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 1; blurMax: 20; shadowVerticalOffset: 0; shadowHorizontalOffset: 0; shadowColor: Look.halo }
     readonly property real corners: Math.min(Look.corners, height / 2)
 
     Loader {
