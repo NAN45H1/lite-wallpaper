@@ -23,27 +23,29 @@ KCM.SimpleKCM {
             QQC2.Slider { id: slider; to: 100; stepSize: 1; implicitWidth: 220; onMoved: parent.moved(value) }
             QQC2.Label { text: Math.round(slider.value) + parent.unit }
         }
-        Slide { Kirigami.FormData.label: "Blur:"; value: Look.blur; onMoved: v => Look.blur = v }
-        Slide { Kirigami.FormData.label: "Glass strength:"; value: Look.shade; onMoved: v => Look.shade = v }
-        Slide { Kirigami.FormData.label: "Round corners:"; to: 60; unit: ""; value: Look.corners; onMoved: v => Look.corners = v }
-        QQC2.CheckBox { text: "Thin edge"; checked: Look.edge; onToggled: Look.edge = checked }
-        QQC2.CheckBox { text: "Shadow behind text"; checked: Look.shadow; onToggled: Look.shadow = checked }
+        Slide { Kirigami.FormData.label: "Blur:"; value: Look.blur; onMoved: v => Look.put("blur", v) }
+        Slide { Kirigami.FormData.label: "Glass strength:"; value: Look.shade; onMoved: v => Look.put("shade", v) }
+        Slide { Kirigami.FormData.label: "Round corners:"; to: 60; unit: ""; value: Look.corners; onMoved: v => Look.put("corners", v) }
+        QQC2.CheckBox { text: "Thin edge"; checked: Look.edge; onToggled: Look.put("edge", checked) }
+        QQC2.CheckBox { text: "Shadow behind text"; checked: Look.shadow; onToggled: Look.put("shadow", checked) }
         QQC2.ComboBox {
             Kirigami.FormData.label: "Big letters:"
             textRole: "text"; valueRole: "value"
             model: [{ text: "Bold", value: "bold" }, { text: "Normal", value: "plain" }, { text: "Thin", value: "thin" }]
             currentIndex: model.findIndex(m => m.value === Look.thickness)
-            onActivated: Look.thickness = currentValue
+            onActivated: Look.put("thickness", currentValue)
         }
-        Quick.ColorButton { Kirigami.FormData.label: "Glass colour:"; color: Look.tint; onAccepted: c => Look.tint = c }
-        Quick.ColorButton { Kirigami.FormData.label: "Text colour:"; color: Look.ink; onAccepted: c => Look.ink = c }
-        Quick.ColorButton { Kirigami.FormData.label: "Highlight colour:"; color: Look.accent; onAccepted: c => Look.accent = c }
+        Quick.ColorButton { Kirigami.FormData.label: "Glass colour:"; color: Look.tint; onAccepted: c => Look.put("tint", c) }
+        Quick.ColorButton { Kirigami.FormData.label: "Text colour:"; color: Look.ink; onAccepted: c => Look.put("ink", c) }
+        Quick.ColorButton { Kirigami.FormData.label: "Big letters and rings:"; color: Look.accent; onAccepted: c => Look.put("accent", c) }
+        Quick.ColorButton { Kirigami.FormData.label: "Highlight colour:"; color: Look.highlight; onAccepted: c => Look.put("highlight", c) }
+        QQC2.CheckBox { text: "Today is a daisy in the calendar"; checked: Look.daisy; onToggled: Look.put("daisy", checked) }
         QQC2.ComboBox {
             Kirigami.FormData.label: "Font:"
             implicitWidth: 260
             model: Qt.fontFamilies()
             currentIndex: model.indexOf(Look.font)
-            onActivated: Look.font = currentText
+            onActivated: Look.put("font", currentText)
         }
     }
 }

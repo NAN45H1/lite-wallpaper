@@ -15,7 +15,7 @@ Item {
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 13; spacing: 8
-        Dial { visible: !!Now.battery; width: 16; height: 16; anchors.verticalCenter: parent.verticalCenter; value: Now.charge; ink: Now.low ? "#ff7a7a" : "#2ce69b" }
+        Dial { visible: !!Now.battery; width: 16; height: 16; anchors.verticalCenter: parent.verticalCenter; value: Now.charge; ink: Now.low ? Now.warning : Now.good }
         Word { text: Qt.locale().toString(Now.date, "ddd d MMM") + "  ·  " + Now.oclock; font { pixelSize: 14; weight: Font.DemiBold } }
     }
     Row {
@@ -70,8 +70,8 @@ Item {
                 Component.onCompleted: look()
                 Rectangle { y: 5; width: parent.width; height: 5; radius: 2.5; color: Now.well
                     Rectangle { height: 5; radius: 2.5; color: Now.ink; width: Math.max(5, parent.width * Math.min(1, seek.at / Math.max(1, seek.length))) } }
-                Word { y: 14; text: Lib.clock(seek.at); font { pixelSize: 11; features: { "tnum": 1 } } color: Now.dim }
-                Word { y: 14; anchors.right: parent.right; text: Lib.clock(seek.length); font { pixelSize: 11; features: { "tnum": 1 } } color: Now.dim }
+                Word { y: 14; text: Lib.clock(seek.at); font { pixelSize: 12; features: { "tnum": 1 } } color: Now.dim }
+                Word { y: 14; anchors.right: parent.right; text: Lib.clock(seek.length); font { pixelSize: 12; features: { "tnum": 1 } } color: Now.dim }
                 MouseArea { id: drag; anchors.fill: parent; enabled: Now.player?.canSeek ?? false; preventStealing: true
                     function aim(x) { seek.at = Math.max(0, Math.min(1, x / width)) * seek.length; }
                     onPressed: mouse => aim(mouse.x); onPositionChanged: mouse => aim(mouse.x); onReleased: Now.player.position = seek.at }
@@ -81,7 +81,7 @@ Item {
                 Press { name: "Previous"; width: 38; height: 38; enabled: Now.player?.canGoPrevious ?? false; onClicked: Now.player.previous(); Sign { anchors.centerIn: parent; size: 20; source: "media-skip-backward-symbolic" } }
                 Press { name: Now.playing ? "Pause" : "Play"; plain: true; width: 38; height: 38; enabled: Now.player?.canTogglePlaying ?? false; onClicked: Now.player.togglePlaying()
                     Rectangle { anchors.fill: parent; radius: 19; color: Now.ink }
-                    Sign { anchors.centerIn: parent; size: 18; color: Now.light ? "white" : "#111318"; source: Now.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic" } }
+                    Sign { anchors.centerIn: parent; size: 18; color: Now.under; source: Now.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic" } }
                 Press { name: "Next"; width: 38; height: 38; enabled: Now.player?.canGoNext ?? false; onClicked: Now.player.next(); Sign { anchors.centerIn: parent; size: 20; source: "media-skip-forward-symbolic" } }
             }
         }
@@ -150,44 +150,57 @@ Item {
     Component { id: focus; Item {
         readonly property var goals: Now.cfg.goals.map((g, i) => [g, i]).filter(g => g[0])
         Dial { id: dial; y: 6; width: 116; height: 116; line: 8; value: Now.timing && Now.length ? Now.left / Now.length : 0
-            Word { anchors.centerIn: parent; text: Now.timing ? Lib.clock(Now.left) : "Focus"; font { pixelSize: 23; weight: Font.DemiBold; features: { "tnum": 1 } } } }
+            Word { anchors.centerIn: parent; text: Now.timing || Now.over ? Lib.clock(Now.left) : "Focus"; font { pixelSize: 23; weight: Font.DemiBold; features: { "tnum": 1 } } } }
         Row {
             x: 140; y: 8; spacing: 8
-            Repeater { model: Now.timing ? [] : [5, 15, 25, 50]
+            Repeater { model: Now.timing || Now.over ? [] : [5, 15, 25, 50]
                 Press { required property int modelData; name: modelData + " min"; width: 72; height: 34; onClicked: Now.focus(modelData); Rectangle { anchors.fill: parent; radius: 17; color: Now.well } Word { anchors.centerIn: parent; text: parent.name; font.weight: Font.DemiBold } } }
             Repeater { model: Now.timing ? [Now.ends ? "Pause" : "Go on", "Stop"] : []
-                Press { required property int index; required property string modelData; name: modelData; width: 112; height: 34; onClicked: index ? Now.stopFocus() : Now.hold(); Rectangle { anchors.fill: parent; radius: 17; color: parent.index ? Now.well : Now.ink } Word { anchors.centerIn: parent; text: parent.modelData; font.weight: Font.DemiBold; color: parent.index ? Now.ink : Now.light ? "white" : "#111318" } } }
+                Press { required property int index; required property string modelData; name: modelData; width: 112; height: 34; onClicked: index ? Now.stopFocus() : Now.hold(); Rectangle { anchors.fill: parent; radius: 17; color: parent.index ? Now.well : Now.ink } Word { anchors.centerIn: parent; text: parent.modelData; font.weight: Font.DemiBold; color: parent.index ? Now.ink : Now.under } } }
         }
-        Press { visible: !parent.goals.length; x: 134; y: 54; width: 312; height: 50; name: "Write up to three goals, then tick them off here."; onClicked: { root.isle.close(); Now.settings("goals"); }
+        Item {
+            visible: Now.over
+            x: 140; y: 14; width: 312; height: 110
+            Word { text: Now.ending[0]; font { pixelSize: 19; weight: Font.DemiBold } }
+            Word { y: 26; text: Now.ending[1]; color: Now.glow; font { pixelSize: 19; weight: Font.DemiBold } }
+            Row { x: -4; y: 62; spacing: 8
+                Repeater { model: Now.resting ? ["Focus again", "Done"] : ["5 min break", "Again"]
+                    Press { required property int index; required property string modelData; name: modelData; width: index ? 86 : 134; height: 36
+                        onClicked: if (Now.resting) index ? Now.stopFocus() : Now.focus(Now.worked); else index ? Now.focus(Now.worked) : Now.focus(5, true)
+                        Rectangle { anchors.fill: parent; radius: 18; color: parent.index ? Now.well : Now.glow } Word { anchors.centerIn: parent; text: parent.modelData; color: parent.index ? Now.ink : Now.under; font { pixelSize: 14; weight: Font.DemiBold } } } } }
+        }
+        Press { visible: !parent.goals.length && !Now.over; x: 134; y: 54; width: 312; height: 50; name: "Write up to three goals, then tick them off here."; onClicked: { root.isle.close(); Now.settings("goals"); }
             Word { x: 8; width: 296; anchors.verticalCenter: parent.verticalCenter; wrapMode: Text.Wrap; text: parent.name; color: Now.dim; font.underline: parent.hovered } }
         Column {
+            visible: !Now.over
             x: 140; y: 52
             Repeater { model: parent.parent.goals
                 Press { required property var modelData; readonly property bool done: Now.reached.includes(modelData[1]); name: modelData[0]; width: 312; height: 26
                     onClicked: Now.reached = done ? Now.reached.filter(i => i !== modelData[1]) : Now.reached.concat([modelData[1]])
                     Rectangle { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 5; color: parent.done ? Now.glow : "transparent"; border { width: parent.done ? 0 : 1.5; color: Now.dim }
-                        Sign { visible: parent.parent.done; anchors.centerIn: parent; size: 11; source: "checkmark-symbolic"; color: "#111318" } }
+                        Sign { visible: parent.parent.done; anchors.centerIn: parent; size: 11; source: "checkmark-symbolic"; color: Now.under } }
                     Word { x: 32; width: parent.width - 40; anchors.verticalCenter: parent.verticalCenter; text: parent.name; font { pixelSize: 14; strikeout: parent.done } } } }
         }
     } }
 
+    readonly property color normal: Now.moss ? Now.grass.leaf : Now.glow       // Rings that need no attention
     Component { id: system; Item {
         Component.onCompleted: Now.looking++
         Component.onDestruction: Now.looking--
         Row {
             y: 2; spacing: 20
-            component One: Item { id: one; property string name; property real value; property string word; property color ink: Now.glow; width: 98; height: 88
+            component One: Item { id: one; property string name; property real value; property string word; property color ink: root.normal; width: 98; height: 88
                 Dial { anchors.horizontalCenter: parent.horizontalCenter; width: 66; height: 66; line: 6; value: one.value; ink: one.ink; Word { anchors.centerIn: parent; text: one.word; font { pixelSize: 16; weight: Font.DemiBold } } }
                 Word { anchors.horizontalCenter: parent.horizontalCenter; y: 69; text: one.name } }
             One { name: "Processor"; value: Now.cpu; word: Math.round(Now.cpu * 100) + "%" }
             One { name: "Memory"; value: Now.ram; word: Math.round(Now.ram * 100) + "%" }
-            One { visible: Now.heat > 0; name: Now.heat > 85 ? "Too hot" : "Heat"; value: Now.heat / 100; word: Now.heat + "°"; ink: Now.heat > 85 ? "#ff7a7a" : Now.glow }
-            One { visible: !!Now.battery; name: Now.charging ? "Charging" : Now.low ? "Low battery" : "Battery"; value: Now.charge; word: Math.round(Now.charge * 100) + "%"; ink: Now.low ? "#ff7a7a" : Now.glow }
+            One { visible: Now.heat > 0; name: Now.heat > 85 ? "Too hot" : "Heat"; value: Now.heat / 100; word: Now.heat + "°"; ink: Now.heat > 85 ? Now.warning : root.normal }
+            One { visible: !!Now.battery; name: Now.charging ? "Charging" : Now.low ? "Low battery" : "Battery"; value: Now.charge; word: Math.round(Now.charge * 100) + "%"; ink: Now.low ? Now.warning : root.normal }
         }
         Row {
             anchors { bottom: parent.bottom; bottomMargin: 8 }
             height: 30; spacing: 3
-            Repeater { model: 40; Rectangle { required property int index; readonly property real part: Now.past[index - 40 + Now.past.length] ?? 0; anchors.bottom: parent.bottom; width: 8.3; radius: 2; height: Math.max(3, 30 * part); color: Now.glow; opacity: part ? 0.9 : 0.25 } }
+            Repeater { model: 40; Rectangle { required property int index; readonly property real part: Now.past[index - 40 + Now.past.length] ?? 0; anchors.bottom: parent.bottom; width: 8.3; radius: 2; height: Math.max(3, 30 * part); color: root.normal; opacity: part ? 0.9 : 0.25 } }
         }
     } }
 }

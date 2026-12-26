@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "litewidgets.focus",
+        "Name": "Lite Focus Timer",
+        "Description": "Time to work, then a break",
+        "Icon": "chronometer",
+        "Category": "Lite Wallpaper",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-RootPath": "litewidgets"
+}

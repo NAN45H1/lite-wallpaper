@@ -8,7 +8,9 @@ PlasmoidItem {
     // Each widget: file, width, height. It is drawn at that size, then scaled to what the person dragged it to.
     readonly property var kind: ({
         dayclock: ["DayClock.qml", 520, 190], calendar: ["MonthCard.qml", 300, 300], weather: ["Weather.qml", 330, Plasmoid.configuration.forecast ? 210 : 120],
-        music: ["Music.qml", 240, 240], lyrics: ["Lyrics.qml", 460, 200], rings: ["Rings.qml", 24 + 108 * Math.max(1, Plasmoid.configuration.rings.length), 148]
+        music: ["Music.qml", 240, 240], lyrics: ["Lyrics.qml", 460, 200], rings: ["Rings.qml", 24 + 108 * Math.max(1, Plasmoid.configuration.rings.length), 148],
+        tasks: ["Tasks.qml", 290, 280], note: ["Note.qml", 280, 220], focus: ["Focus.qml", 270, 170], countdown: ["Countdown.qml", 270, 170],
+        habits: ["Habits.qml", 380, 62 + 40 * Math.max(1, Plasmoid.configuration.habits.length)], quote: ["Quote.qml", 380, 150]
     })[Plasmoid.pluginName.split(".").pop()]
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation

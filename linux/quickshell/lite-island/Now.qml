@@ -13,9 +13,9 @@ Singleton {
     readonly property string home: Quickshell.env("HOME")
     readonly property alias cfg: cfg
     readonly property var modes: [["notch", "Notch"], ["island", "Dynamic"], ["split", "Twin"], ["orb", "Orb"], ["auto-reveal", "Edge"], ["full", "Menu Bar"]]
-    readonly property var surfaces: [["glass", "Glass"], ["adaptive", "Adaptive"], ["obsidian", "Obsidian"], ["clear", "Clear"], ["frame", "Frame"]]
+    readonly property var surfaces: [["moss", "Moss"], ["glass", "Glass"], ["adaptive", "Adaptive"], ["obsidian", "Obsidian"], ["clear", "Clear"], ["frame", "Frame"]]
     readonly property var mascots: [["eyes", "Eyes"], ["cat", "Cat"], ["pulse", "Pulse"], ["off", "Off"]]
-    readonly property var glows: [["auto", "Auto", "#7a8cff"], ["mono", "Mono", "#e6e6ea"], ["aurora", "Aurora", "#6e78ff"], ["cyan", "Cyan", "#38d9ff"], ["violet", "Violet", "#a86bff"], ["emerald", "Emerald", "#2ce69b"], ["amber", "Amber", "#ffb020"], ["rose", "Rose", "#ff55a3"]]
+    readonly property var glows: [["buttercup", "Buttercup", grass.highlight], ["auto", "Auto", "#7a8cff"], ["mono", "Mono", "#e6e6ea"], ["aurora", "Aurora", "#6e78ff"], ["cyan", "Cyan", "#38d9ff"], ["violet", "Violet", "#a86bff"], ["emerald", "Emerald", "#2ce69b"], ["amber", "Amber", "#ffb020"], ["rose", "Rose", "#ff55a3"]]
     FileView {
         path: Quickshell.env("LITE_ISLAND_CONFIG") || root.home + "/.config/lite-island.json"
         watchChanges: true
@@ -27,12 +27,12 @@ Singleton {
             id: cfg
             property bool on: true
             property string mode: "island"
-            property string surface: "obsidian"
+            property string surface: "moss"
             property string mascot: "eyes"
-            property string glow: "auto"
+            property string glow: "buttercup"
             property int opacity: 78        // Percent
             property int scale: 100         // Percent
-            property int tall: 34           // Height when closed
+            property int tall: 46           // Height when closed
             property string font: ""        // Else the one of the Lite widgets
             property bool music: true
             property bool onlyPlaying: true
@@ -63,20 +63,28 @@ Singleton {
     readonly property string family: { const all = Qt.fontFamilies(), want = cfg.font || widgets, full = want.replace(/ (Extra|Semi|Ultra|Demi)?(Thin|Light)$/i, ""); return [full + " SemiBold", full, want].find(f => all.includes(f)) ?? Application.font.family; }
 
     // Colours
-    readonly property color glow: cfg.glow === "auto" ? strongest(song ? cover.colors : []) ?? strongest(walls.colors) ?? glows[0][2] : glows.find(g => g[0] === cfg.glow)?.[2] ?? glows[0][2]
+    // "Touch grass": moss glass, and buttercup for the one highlight
+    readonly property var grasses: ({ day: { soil: "#1f2b17", glass: "#24331a", quiet: "#394826", picked: "#61773b", edge: "#c0d76c", leaf: "#a1bb57", text: "#f6f9ea", second: "#c3cfae", highlight: "#ffe14d", warning: "#ff9c8a", shadow: "#18340a" } })
+    readonly property var grass: grasses.day
+    readonly property bool moss: cfg.surface === "moss"
+    readonly property color glow: cfg.glow === "auto" ? strongest(song ? cover.colors : []) ?? strongest(walls.colors) ?? "#7a8cff" : glows.find(g => g[0] === cfg.glow)?.[2] ?? grass.highlight
     function strongest(all) {
         const of = c => c.hslSaturation * (1 - Math.abs(c.hslLightness - 0.5)), best = all.reduce((a, b) => !a || of(b) > of(a) ? b : a, null);
         return best && best.hslSaturation > 0.2 ? Qt.hsla(best.hslHue, Math.max(0.55, best.hslSaturation), Math.max(0.6, Math.min(best.hslLightness, 0.72)), 1) : null;
     }
     readonly property bool bright: walls.colors.length > 0 && walls.colors.reduce((n, c) => n + c.hslLightness, 0) / walls.colors.length > 0.6
     readonly property bool light: cfg.surface === "adaptive" && bright
-    readonly property color ink: light ? "#111318" : "#ffffff"
-    readonly property color dim: Qt.alpha(ink, 0.78)
-    readonly property color well: Qt.alpha(ink, 0.14)
+    readonly property color ink: moss ? grass.text : light ? "#111318" : "#ffffff"
+    readonly property color dim: moss ? grass.second : Qt.alpha(ink, 0.78)
+    readonly property color well: moss ? grass.quiet : Qt.alpha(ink, 0.14)
+    readonly property color under: light ? "#ffffff" : moss ? grass.glass : "#111318"     // Words and signs on ink or glow
+    readonly property color warning: moss ? grass.warning : "#ff7a7a"
+    readonly property color good: moss ? grass.leaf : "#2ce69b"
     // Whether the wallpaper shows through, the colour on top of it, and the rim
     readonly property var sheet: {
         const o = cfg.opacity / 100, c = Qt.color;
         switch (cfg.surface) {
+        case "moss": return [false, Qt.alpha(c(grass.glass), 0.55 + 0.4 * o), Qt.alpha(c(grass.edge), 0.28)];
         case "glass": return [true, Qt.alpha(c("#12141a"), 0.2 + 0.5 * o), Qt.rgba(1, 1, 1, 0.22)];
         case "adaptive": return [true, Qt.alpha(light ? c("#f6f8fc") : Lib.mix(c("#141720"), glow, 0.18), 0.3 + 0.55 * o), Qt.alpha(ink, 0.2)];
         case "clear": return [true, Qt.alpha(c("#000000"), 0.4 * o), Qt.rgba(1, 1, 1, 0.3)];
@@ -172,14 +180,18 @@ Singleton {
     readonly property string oclock: Qt.formatDateTime(date, twelve ? "h:mm" : "HH:mm")
 
     // The focus timer keeps the moment it ends, so it is right after a sleep too
+    property bool resting: false    // It is a break
+    property int worked: 25
+    property bool over: false       // It just ended, until someone has looked
     property int length: 0          // Seconds
     property real left: 0
     property real ends: 0           // 0 while it is paused
     readonly property bool timing: left > 0
-    function focus(minutes) { length = left = minutes * 60; ends = Date.now() + left * 1000; }
+    function focus(minutes, rest) { resting = !!rest; if (!rest) worked = minutes; over = false; length = left = minutes * 60; ends = Date.now() + left * 1000; }
     function hold() { if (ends) { left = Math.max(1, (ends - Date.now()) / 1000); ends = 0; } else ends = Date.now() + left * 1000; }
-    function stopFocus() { left = ends = 0; }
-    Timer { interval: 1000; repeat: true; running: root.ends > 0; onTriggered: { root.left = Math.max(0, (root.ends - Date.now()) / 1000); if (!root.left) { root.ends = 0; root.run(["notify-send", "-a", "Dynamic Island", "-i", "chronometer", "Focus time is over", Math.round(root.length / 60) + " minutes done"]); } } }
+    function stopFocus() { left = ends = 0; over = false; }
+    readonly property var ending: resting ? ["The break is over.", "Back to it?"] : ["Time's up.", "Go touch grass."]
+    Timer { interval: 1000; repeat: true; running: root.ends > 0; onTriggered: { root.left = Math.max(0, (root.ends - Date.now()) / 1000); if (!root.left) { root.ends = 0; root.over = true; root.run(["notify-send", "-a", "Dynamic Island", "-i", "chronometer", root.ending.join(" "), Math.round(root.length / 60) + " minutes done"]); } } }
     property var reached: []        // Goals done, until the next login
 
     // The shelf holds where files are, not the files

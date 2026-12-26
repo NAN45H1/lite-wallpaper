@@ -2,14 +2,13 @@
 
 // Width and height of the closed island
 function size(mode, state, tall, minimal) {
-    const h = Math.max(32, Math.min(44, tall));
+    const h = Math.max(40, Math.min(60, tall));
     if (state === "open") return [500, 212];
-    if (state === "level") return [300, Math.max(38, h)];
-    if (mode === "orb") return state === "idle" ? [minimal ? h : 96, h] : [state === "timer" ? 112 : 96, h];
-    if (state === "timer") return [230, h];
-    if (state === "music") return [108, h];
-    if (mode === "split") return [minimal ? 44 : 112, h];
-    return [minimal ? 96 : 226, h];
+    if (state === "level") return [300, h];
+    if (mode === "orb") return [state === "timer" ? 130 : state === "idle" && minimal ? h : 116, h];
+    if (minimal) return [state === "timer" ? 230 : state === "music" ? 150 : mode === "split" ? h + 10 : 116, h];
+    // As wide with music or a timer as without, so it does not jump
+    return [mode === "split" && state === "idle" ? 130 : 268, h];
 }
 // The outline as an SVG path. `ear` is how far the top corners bend outwards, for a notch.
 function outline(w, h, r, ear) {

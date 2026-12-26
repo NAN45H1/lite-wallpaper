@@ -16,8 +16,8 @@ Item {
         color: Now.well
         Rectangle { height: parent.height; radius: height / 2; width: height + (parent.width - height) * Math.max(0, Math.min(1, root.value)); color: Now.ink; opacity: 0.93 }
     }
-    Sign { x: 9; anchors.verticalCenter: parent.verticalCenter; source: root.icon; size: 15; color: Now.light ? "white" : "#111318" }
-    Word { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: Math.round(root.value * 100) + "%"; font.weight: Font.DemiBold; color: root.value > 0.88 ? Now.light ? "white" : "#111318" : Now.ink }
+    Sign { x: 9; anchors.verticalCenter: parent.verticalCenter; source: root.icon; size: 15; color: Now.under }
+    Word { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: Math.round(root.value * 100) + "%"; font.weight: Font.DemiBold; color: root.value > 0.88 ? Now.under : Now.ink }
     MouseArea {
         anchors.fill: parent
         preventStealing: true

@@ -17,5 +17,17 @@
     <entry name="lyricsSize" type="Int"><default>22</default><min>14</min><max>40</max></entry>
     <entry name="lyricsCentred" type="Bool"><default>false</default></entry>
     <entry name="rings" type="StringList"><default>cpu,ram,temp</default></entry>
+    <entry name="tasks" type="String"><default>[]</default></entry>
+    <entry name="note" type="String"><default></default></entry>
+    <entry name="notePaper" type="String"><default></default></entry>
+    <entry name="noteSize" type="Int"><default>18</default><min>14</min><max>40</max></entry>
+    <entry name="focusMinutes" type="Int"><default>25</default><min>1</min><max>180</max></entry>
+    <entry name="breakMinutes" type="Int"><default>5</default><min>1</min><max>60</max></entry>
+    <entry name="focusState" type="String"><default></default></entry>
+    <entry name="eventName" type="String"><default></default></entry>
+    <entry name="eventDate" type="String"><default></default></entry>
+    <entry name="habits" type="StringList"><default>Read,Walk,Sleep early</default></entry>
+    <entry name="habitDays" type="String"><default>{}</default></entry>
+    <entry name="quotes" type="String"><default></default></entry>
   </group>
 </kcfg>

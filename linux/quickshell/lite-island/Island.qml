@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.kirigami as Kirigami
 import Quickshell
 import Quickshell.Wayland
 import "lib.js" as Lib
@@ -16,10 +17,11 @@ PanelWindow {
     property bool pinned: false
     property string page: "music"
     readonly property var pages: [["music", cfg.music], ["controls", cfg.brightness || cfg.volume || cfg.actions], ["shelf", cfg.shelf], ["focus", cfg.focus], ["system", cfg.system]].filter(p => p[1]).map(p => p[0])
-    readonly property string face: open ? "open" : Now.shown ? "level" : Now.timing ? "timer" : Now.song && (Now.playing || !cfg.onlyPlaying) ? "music" : "idle"
+    readonly property string face: open ? "open" : Now.shown ? "level" : Now.timing || Now.over ? "timer" : Now.song && (Now.playing || !cfg.onlyPlaying) ? "music" : "idle"
     readonly property bool hovered: over.hovered || drop.containsDrag
     readonly property var target: Lib.size(cfg.mode, face, cfg.tall, cfg.minimal)
-    function show(to) { if (!pages.length) return Now.settings(""); page = pages.includes(to) ? to : Now.song && pages.includes("music") ? "music" : pages.includes(page) && page !== "music" ? page : pages.includes("controls") ? "controls" : pages[0]; open = true; Now.askBright(); }
+    onOpenChanged: if (!open) Now.over = false
+    function show(to) { if (Now.over && !to) to = "focus"; if (!pages.length) return Now.settings(""); page = pages.includes(to) ? to : Now.song && pages.includes("music") ? "music" : pages.includes(page) && page !== "music" ? page : pages.includes("controls") ? "controls" : pages[0]; open = true; Now.askBright(); }
     function close() { open = pinned = false; }
     function turn(by) { const i = pages.indexOf(page) + by; if (i >= 0 && i < pages.length) page = pages[i]; }
     function report() {
@@ -110,11 +112,11 @@ PanelWindow {
         Timer { id: leave; interval: 700; onTriggered: { if (win.pinned || win.hovered) return; win.open = false; main.called = false; } }
         Connections { target: over; function onHoveredChanged() { if (over.hovered) main.called = true; } }
 
-        component Spring: SpringAnimation { spring: 5; damping: 0.42; epsilon: 0.2; mass: 1.1 }
+        component Ease: NumberAnimation { duration: Kirigami.Units.longDuration * (win.open ? 1 : 0.75); easing.type: Easing.OutCubic }
         Sheet {     // The other half of Twin
             id: twin
             x: main.x + main.width + 8 * main.apart - (1 - main.apart) * width
-            y: main.y; width: win.cfg.minimal ? 60 : 108; height: main.height
+            y: main.y; width: win.cfg.minimal ? 72 : 140; height: main.height
             visible: main.apart > 0.02
             opacity: main.apart
             back: back
@@ -135,12 +137,12 @@ PanelWindow {
             width: win.target[0] + (win.hovered && !win.open ? 8 : 0)
             height: win.target[1]
             ear: win.notch || win.tucks ? 9 : 0
-            round: win.open ? 28 : win.notch || win.tucks ? 15 : height / 2
+            round: win.open ? 32 : win.notch || win.tucks ? 15 : height / 2
             visible: !win.full || win.open || win.face === "level"
             lit: win.open || win.hovered
             back: back
-            Behavior on width { Spring {} }
-            Behavior on height { Spring {} }
+            Behavior on width { Ease {} }
+            Behavior on height { Ease {} }
             Behavior on y { enabled: win.tucks; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
             Behavior on round { NumberAnimation { duration: 180 } }
 
@@ -158,23 +160,25 @@ PanelWindow {
                 Face {
                     of: "idle"
                     readonly property bool small: win.cfg.minimal || ["orb", "split"].includes(win.cfg.mode)
-                    Mascot { id: pal; x: parent.small && !hour.visible ? (parent.width - width) / 2 : 13; anchors.verticalCenter: parent.verticalCenter; size: 18; awake: win.hovered }
-                    Word { id: hour; visible: win.cfg.clock && !(win.cfg.mode === "orb" && win.cfg.minimal) && !(win.cfg.mode === "split" && win.cfg.minimal); x: parent.small ? parent.width - width - 14 : pal.x + (pal.visible ? pal.width + 10 : 2); anchors.verticalCenter: parent.verticalCenter; text: Now.oclock; font { pixelSize: 15; weight: Font.DemiBold } }
+                    Mascot { id: pal; x: parent.small && !hour.visible ? (parent.width - width) / 2 : 13; anchors.verticalCenter: parent.verticalCenter; size: 23; awake: win.hovered }
+                    Word { id: hour; visible: win.cfg.clock && !(win.cfg.mode === "orb" && win.cfg.minimal) && !(win.cfg.mode === "split" && win.cfg.minimal); x: parent.small ? parent.width - width - 14 : pal.x + (pal.visible ? pal.width + 10 : 2); anchors.verticalCenter: parent.verticalCenter; text: Now.oclock; font { pixelSize: 18; weight: Font.DemiBold } }
                     Row { visible: !parent.small; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } spacing: 10
-                        Word { visible: win.cfg.clock; anchors.verticalCenter: parent.verticalCenter; text: Qt.locale().toString(Now.date, "ddd d") }
+                        Word { visible: win.cfg.clock; anchors.verticalCenter: parent.verticalCenter; text: Qt.locale().toString(Now.date, "ddd d"); font.pixelSize: 15 }
                         Charge { anchors.verticalCenter: parent.verticalCenter } }
                 }
                 Face {
                     of: "music"
                     readonly property bool small: win.cfg.mode === "orb"
-                    Cover { id: art; x: 6; anchors.verticalCenter: parent.verticalCenter; width: parent.height - 12; radius: parent.small ? width / 2 : 7 }
-                    Bars { id: bars; x: parent.width - 14 - width; anchors.verticalCenter: parent.verticalCenter }
+                    Cover { id: art; x: parent.small || win.notch || win.tucks ? 6 : 14; anchors.verticalCenter: parent.verticalCenter; width: parent.height - 12; radius: parent.small ? width / 2 : 10 }
+                    Word { visible: win.cfg.clock && !parent.small && !win.cfg.minimal; anchors.centerIn: parent; text: Now.oclock; font { pixelSize: 18; weight: Font.DemiBold } }
+                    Bars { id: bars; height: 22; x: parent.width - 18 - width; anchors.verticalCenter: parent.verticalCenter }
                 }
                 Face {
                     of: "timer"
-                    Dial { x: 7; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; value: Now.length ? Now.left / Now.length : 0 }
-                    Word { x: 38; anchors.verticalCenter: parent.verticalCenter; text: Lib.clock(Now.left); font { pixelSize: 15; weight: Font.DemiBold; features: { "tnum": 1 } } }
-                    Word { visible: win.cfg.mode !== "orb"; anchors { right: parent.right; rightMargin: 15; verticalCenter: parent.verticalCenter } text: Now.ends ? "Focus" : "Paused" }
+                    Dial { visible: !Now.over; x: 10; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; value: Now.length ? Now.left / Now.length : 0 }
+                    Word { visible: !Now.over; x: 50; anchors.verticalCenter: parent.verticalCenter; text: Lib.clock(Now.left); font { pixelSize: 18; weight: Font.DemiBold; features: { "tnum": 1 } } }
+                    Word { visible: win.cfg.mode !== "orb" && !Now.over; anchors { right: parent.right; rightMargin: 15; verticalCenter: parent.verticalCenter } text: Now.resting ? "Break" : Now.ends ? "Focus" : "Paused" }
+                    Word { visible: Now.over; anchors.centerIn: parent; text: win.cfg.mode === "orb" ? "0:00" : Now.ending[1]; color: Now.glow; font { pixelSize: 16; weight: Font.DemiBold } }
                 }
                 Face {
                     of: "level"

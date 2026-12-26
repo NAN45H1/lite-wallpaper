@@ -17,7 +17,7 @@ Item {
         radius: root.round
         blur: root.lit ? 34 : 18
         offset.y: root.lit ? 5 : 2
-        color: Qt.alpha(Now.glow, root.lit ? 0.5 : 0.28)
+        color: Now.moss ? Qt.alpha(Now.grass.shadow, root.lit ? 0.45 : 0.3) : Qt.alpha(Now.glow, root.lit ? 0.5 : 0.28)
         Behavior on blur { NumberAnimation { duration: 250 } }
     }
     Shape {

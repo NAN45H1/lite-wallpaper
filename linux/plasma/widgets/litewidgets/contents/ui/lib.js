@@ -57,3 +57,44 @@ function dots(text) {
     for (const c of text) digits[c].split(" ").forEach((r, i) => rows[i] += (rows[i] ? "0" : "") + r);
     return rows;
 }
+
+// A dark shade of a wallpaper's colour, given its hue and saturation, 0 to 1; all greens share the one chosen for the grass
+function shade(hue, saturation) {
+    if (hue < 0 || hue > 0.17 && hue < 0.42) return "#18340a";
+    const s = Math.min(0.68, saturation * 2), l = 0.12, f = n => { const k = (n + hue * 12) % 12; return Math.round(255 * (l - s * l * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); };
+    return "#" + f(0) + f(8) + f(4);
+}
+function load(text, otherwise) { try { return JSON.parse(text) ?? otherwise; } catch (e) { return otherwise; } }
+
+// "2027-06-30" as a day here, or null
+function date(text) {
+    const m = /^\s*(\d{4})-(\d\d?)-(\d\d?)\s*$/.exec(text || ""), d = m && new Date(m[1], m[2] - 1, m[3]);
+    return d && d.getMonth() === m[2] - 1 && d.getDate() === Number(m[3]) ? d : null;
+}
+// Whole days from one day to another, whatever the clocks do in between
+function until(day, now) { return Math.round((Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5); }
+function key(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function before(d, days) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() - days); }
+function week(now) { return [6, 5, 4, 3, 2, 1, 0].map(n => key(before(now, n))); }
+// Days in a row up to today; a day that is not over yet does not break it
+function streak(days, now) {
+    const has = n => (days || []).includes(key(before(now, n)));
+    const first = has(0) ? 0 : 1;
+    let n = first; while (has(n)) n++;
+    return n - first;
+}
+function mmss(ms) { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+const sayings = [
+    ["If I have seen further, it is by standing on the shoulders of giants.", "Isaac Newton"], ["Hope is the thing with feathers.", "Emily Dickinson"],
+    ["We suffer more often in imagination than in reality.", "Seneca"], ["The unexamined life is not worth living.", "Socrates"],
+    ["No man is an island.", "John Donne"], ["Brevity is the soul of wit.", "William Shakespeare"],
+    ["All that we see or seem is but a dream within a dream.", "Edgar Allan Poe"], ["I think, therefore I am.", "René Descartes"],
+    ["A journey of a thousand miles begins beneath your feet.", "Laozi"], ["The only thing we have to fear is fear itself.", "Franklin D. Roosevelt"]
+];
+// "Words — Who" lines as [words, who]; without any, the ones above
+function quotes(text) {
+    const own = String(text || "").split("\n").map(l => l.trim()).filter(l => l).map(l => { const i = l.lastIndexOf(" — "); return i < 0 ? [l, ""] : [l.slice(0, i).trim(), l.slice(i + 3).trim()]; });
+    return own.length ? own : sayings;
+}
+function quote(all, n) { return all[(n % all.length + all.length) % all.length]; }

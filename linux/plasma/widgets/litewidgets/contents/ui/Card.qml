@@ -9,11 +9,14 @@ Item {
     id: card
     property bool bare: false       // Without glass, unless the widget's settings say otherwise
     readonly property bool shown: Plasmoid.configuration.card === "on" || !bare && Plasmoid.configuration.card !== "off"
-    // Without frosted glass the letters get a soft halo, so they stay readable on a busy picture
-    layer.enabled: Look.shadow || !frost.active
+    property color paper: "transparent"     // A colour of its own instead of the glass
+    readonly property color fill: paper.a > 0 ? paper : Qt.alpha(Look.tint, Look.shade / 100)
+    // With hardly anything behind them the letters get a soft halo, so they stay readable on a busy picture
+    readonly property bool halo: paper.a === 0 && Look.shadow || !shown || !frost.active && fill.a < 0.4
+    layer.enabled: halo
     layer.smooth: true
     layer.textureSize: Qt.size(width * 2, height * 2)
-    layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 1; blurMax: 14; shadowVerticalOffset: 0; shadowHorizontalOffset: 0; shadowColor: Look.halo }
+    layer.effect: Glow {}
     readonly property real corners: Math.min(Look.corners, height / 2)
 
     Loader {
@@ -21,7 +24,7 @@ Item {
         anchors.fill: parent
         readonly property string picture: Look.still(Screen.name)
         readonly property var filter: Look.filter(Screen.name)
-        active: card.shown && Look.blur > 0 && picture !== ""
+        active: card.shown && card.paper.a === 0 && Look.blur > 0 && picture !== ""
         sourceComponent: Item {
             id: glass
             readonly property int rim: 48       // Blurred too, so the edges are not paler
@@ -68,7 +71,7 @@ Item {
         anchors.fill: parent
         visible: card.shown
         radius: card.corners
-        color: Qt.alpha(Look.tint, Look.shade / 100)
+        color: card.fill
         border { width: Look.edge ? 1 : 0; color: Qt.alpha(Look.ink, 0.18) }
     }
 }

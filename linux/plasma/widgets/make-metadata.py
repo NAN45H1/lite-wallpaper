@@ -10,6 +10,12 @@ WIDGETS = {
     "music": ("Lite Music", "The cover of the playing song, with buttons", "media-album-cover"),
     "lyrics": ("Lite Lyrics", "The words of the playing song, from LRCLIB", "view-media-lyrics"),
     "rings": ("Lite System Rings", "Processor, memory, heat, graphics and disk", "cpu"),
+    "tasks": ("Lite To-do List", "Things to do, ticked off with a click", "view-task"),
+    "note": ("Lite Note", "A note written straight on the desktop", "knotes"),
+    "focus": ("Lite Focus Timer", "Time to work, then a break", "chronometer"),
+    "countdown": ("Lite Countdown", "The days until something you look forward to", "view-calendar-upcoming-events"),
+    "habits": ("Lite Habits", "What you do every day, and for how many days in a row", "checkmark"),
+    "quote": ("Lite Quote", "Another quote every day, or your own", "format-text-blockquote"),
 }
 
 def write(folder, name, text, icon, **extra):

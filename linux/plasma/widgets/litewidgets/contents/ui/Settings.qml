@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
+import "lib.js" as Lib
 
 KCM.SimpleKCM {
     id: page
@@ -22,6 +23,14 @@ KCM.SimpleKCM {
     property double cfg_latitude
     property double cfg_longitude
     property alias cfg_lyricsShift: shift.value
+    property string cfg_notePaper
+    property alias cfg_noteSize: noteSize.value
+    property alias cfg_focusMinutes: work.value
+    property alias cfg_breakMinutes: rest.value
+    property alias cfg_eventName: eventName.text
+    property alias cfg_eventDate: eventDate.text
+    property var cfg_habits
+    property alias cfg_quotes: quotes.text
     readonly property string kind: Plasmoid.pluginName.split(".").pop()
     property var towns: []
     property string note: ""
@@ -67,6 +76,24 @@ KCM.SimpleKCM {
                 onToggled: page.cfg_rings = ["cpu", "ram", "gpu", "temp", "disk"].filter(k => k === modelData[0] ? checked : page.cfg_rings.includes(k))
             }
         }
+
+        Choice { visible: page.kind === "note"; Kirigami.FormData.label: "Paper:"; now: page.cfg_notePaper; onChosen: v => page.cfg_notePaper = v; model: [{ text: "Same as the other widgets", value: "" }, { text: "Yellow", value: "#ffe98a" }, { text: "Pink", value: "#ffc4d6" }, { text: "Blue", value: "#bfe0ff" }, { text: "Green", value: "#cdf0b8" }, { text: "White", value: "#fafafa" }] }
+        QQC2.SpinBox { id: noteSize; visible: page.kind === "note"; Kirigami.FormData.label: "Text size:"; from: 14; to: 40 }
+
+        QQC2.SpinBox { id: work; visible: page.kind === "focus"; Kirigami.FormData.label: "Minutes of focus:"; from: 1; to: 180 }
+        QQC2.SpinBox { id: rest; visible: page.kind === "focus"; Kirigami.FormData.label: "Minutes of break:"; from: 1; to: 60 }
+
+        QQC2.TextField { id: eventName; visible: page.kind === "countdown"; Kirigami.FormData.label: "Name:"; placeholderText: "New Year" }
+        QQC2.TextField { id: eventDate; visible: page.kind === "countdown"; Kirigami.FormData.label: "Date:"; placeholderText: "2027-06-30" }
+        QQC2.Label { visible: page.kind === "countdown" && eventDate.text !== "" && !Lib.date(eventDate.text); text: "Write it as year-month-day, such as 2027-06-30" }
+
+        QQC2.TextArea {
+            visible: page.kind === "habits"; Kirigami.FormData.label: "One habit on each line:"; implicitWidth: 260; implicitHeight: 130
+            Component.onCompleted: text = (page.cfg_habits ?? []).join("\n")
+            onTextChanged: { const l = [...new Set(text.split("\n").map(t => t.trim()).filter(t => t))]; if (activeFocus) page.cfg_habits = l; }
+        }
+
+        QQC2.TextArea { id: quotes; visible: page.kind === "quote"; Kirigami.FormData.label: "Your own quotes, one on each line:"; placeholderText: "Words — Who said it"; implicitWidth: 380; implicitHeight: 160; wrapMode: TextEdit.Wrap }
 
         QQC2.CheckBox { id: forecast; visible: page.kind === "weather"; text: "Show the next days" }
         QQC2.CheckBox { id: dotted; visible: page.kind === "weather"; text: "Made of dots" }

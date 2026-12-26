@@ -34,7 +34,7 @@ Item {
             model: 2
             Item {
                 width: root.size * (root.kind === "cat" ? 0.15 : 0.32); height: parent.height
-                readonly property color ink: root.kind === "cat" ? Now.light ? "white" : "#0b0c10" : root.mood === "low" ? "#ff7a7a" : Now.ink
+                readonly property color ink: root.kind === "cat" ? Now.under : root.mood === "low" ? Now.warning : Now.ink
                 Rectangle {
                     visible: root.mood !== "happy"
                     anchors.centerIn: parent
@@ -57,6 +57,6 @@ Item {
         anchors.centerIn: parent
         width: root.size * 0.9; height: width
         Rectangle { anchors.centerIn: parent; width: parent.width * (root.awake || Now.playing ? 1 : 0.75); height: width; radius: width / 2; color: Qt.alpha(Now.glow, 0.3); Behavior on width { NumberAnimation { duration: 400 } } }
-        Rectangle { anchors.centerIn: parent; width: parent.width * 0.45; height: width; radius: width / 2; color: Now.low ? "#ff7a7a" : Now.glow }
+        Rectangle { anchors.centerIn: parent; width: parent.width * 0.45; height: width; radius: width / 2; color: Now.low ? Now.warning : Now.glow }
     }
 }

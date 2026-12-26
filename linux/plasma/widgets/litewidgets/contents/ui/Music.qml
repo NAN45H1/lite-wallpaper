@@ -28,8 +28,8 @@ Card {
         radius: card.corners
         gradient: Gradient {
             GradientStop { position: 0.25; color: "transparent" }
-            GradientStop { position: 0.62; color: "#99000000" }
-            GradientStop { position: 1; color: "#d9000000" }
+            GradientStop { position: 0.62; color: "#9924331a" }
+            GradientStop { position: 1; color: "#e624331a" }
         }
         border { width: Look.edge ? 1 : 0; color: "#2effffff" }
     }
@@ -44,7 +44,7 @@ Card {
             visible: music.length > 0
             width: parent.width; height: 24
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 4; radius: 2; color: card.ink; opacity: 0.3 }
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: Math.max(4, parent.width * card.done); height: 4; radius: 2; color: card.covered && Look.accent.hslLightness < 0.4 ? "white" : Look.accent }
+            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: Math.max(4, parent.width * card.done); height: 4; radius: 2; color: card.covered && Look.highlight.hslLightness < 0.4 ? "white" : Look.highlight }
             TapHandler { enabled: !!music.player?.canSeek; onTapped: point => { music.player.position = point.position.x / bar.width * music.length * 1000; music.ask(); } }
         }
         Row {
