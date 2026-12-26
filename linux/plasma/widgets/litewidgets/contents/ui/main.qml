@@ -13,6 +13,7 @@ PlasmoidItem {
         world: ["World.qml", 320, 30 + 46 * Math.max(1, Plasmoid.configuration.zones.length)], progress: ["Progress.qml", 320, 170], sun: ["Sun.qml", 330, 190],
         graph: ["Graph.qml", 320, 170], net: ["Net.qml", 320, 170], cores: ["Cores.qml", 320, 170], drives: ["Drives.qml", 320, 170],
         specs: ["Specs.qml", 400, 250], top: ["Top.qml", 320, 190], power: ["Power.qml", 320, 170],
+        mixer: ["Mixer.qml", 340, 250], outputs: ["Outputs.qml", 340, 200], wave: ["Wave.qml", 420, 110], scape: ["Scape.qml", 340, 170],
         habits: ["Habits.qml", 380, 62 + 40 * Math.max(1, Plasmoid.configuration.habits.length)], quote: ["Quote.qml", 380, 150]
     })[Plasmoid.pluginName.split(".").pop()]
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
