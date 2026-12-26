@@ -4,12 +4,12 @@ import json, pathlib
 
 HERE = pathlib.Path(__file__).parent
 WIDGETS = {
-    "dayclock": ("Lite Day Clock", "The weekday in large letters, with the date and time", "clock"),
+    "dayclock": ("Lite Day Clock", "The day, date and time in large letters", "clock"),
     "calendar": ("Lite Calendar", "One month at a time", "view-calendar-month"),
-    "weather": ("Lite Weather", "Dot-matrix temperature from Open-Meteo", "weather-few-clouds"),
-    "music": ("Lite Vinyl Player", "The playing song on a turning record", "media-album-cover"),
+    "weather": ("Lite Weather", "The weather now and the next days, from Open-Meteo", "weather-few-clouds"),
+    "music": ("Lite Music", "The cover of the playing song, with buttons", "media-album-cover"),
     "lyrics": ("Lite Lyrics", "The words of the playing song, from LRCLIB", "view-media-lyrics"),
-    "rings": ("Lite System Rings", "Processor, memory and graphics use", "cpu"),
+    "rings": ("Lite System Rings", "Processor, memory, heat, graphics and disk", "cpu"),
 }
 
 def write(folder, name, text, icon, **extra):

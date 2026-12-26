@@ -1,11 +1,66 @@
 import QtQuick
+import QtQuick.Effects
+import QtQuick.Window
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 
-// The see-through card behind a widget
-Rectangle {
-    radius: 22
-    color: Qt.rgba(0.04, 0.04, 0.05, Plasmoid.configuration.opacity / 100)
-    border.width: 1
-    border.color: Qt.rgba(1, 1, 1, Plasmoid.configuration.opacity > 0 ? 0.16 : 0)
-    readonly property color accent: Plasmoid.configuration.accent
+// The glass behind a widget
+Item {
+    id: card
+    property bool bare: false       // Without glass, unless the widget's settings say otherwise
+    readonly property bool shown: Plasmoid.configuration.card === "on" || !bare && Plasmoid.configuration.card !== "off"
+    readonly property real corners: Math.min(Look.corners, height / 2)
+
+    Loader {
+        id: frost
+        anchors.fill: parent
+        readonly property string picture: Look.still(Screen.name)
+        active: card.shown && Look.blur > 0 && picture !== ""
+        sourceComponent: Item {
+            id: glass
+            readonly property int rim: 48       // Blurred too, so the edges are not paler
+            // Every x and y above this is read, so it follows when the widget is moved or resized
+            readonly property rect at: { for (let p = card; p; p = p.parent) { p.x; p.y; p.scale; p.width; } const a = card.mapToItem(null, 0, 0), b = card.mapToItem(null, card.width, 0); return Qt.rect(a.x, a.y, Math.max(0.01, (b.x - a.x) / card.width), 0); }
+            Item {
+                id: piece
+                width: card.width + glass.rim * 2
+                height: card.height + glass.rim * 2
+                clip: true
+                visible: false
+                layer.enabled: true
+                Image {
+                    x: glass.rim - glass.at.x / glass.at.width
+                    y: glass.rim - glass.at.y / glass.at.width
+                    width: (card.Window.window?.width ?? 0) / glass.at.width
+                    height: (card.Window.window?.height ?? 0) / glass.at.width
+                    source: frost.picture
+                    sourceSize.width: 480
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                }
+            }
+            MultiEffect {
+                id: soft
+                width: piece.width
+                height: piece.height
+                source: piece
+                visible: false
+                layer.enabled: true
+                autoPaddingEnabled: false
+                blurEnabled: true
+                blur: Look.blur / 100
+                blurMax: 64
+                saturation: 0.15
+            }
+            ShaderEffectSource { id: cut; width: card.width; height: card.height; sourceItem: soft; sourceRect: Qt.rect(glass.rim, glass.rim, card.width, card.height); visible: false }
+            Kirigami.ShadowedTexture { anchors.fill: parent; source: cut; radius: card.corners; color: "transparent" }
+        }
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: card.shown
+        radius: card.corners
+        color: Qt.alpha(Look.tint, Look.shade / 100)
+        border { width: Look.edge ? 1 : 0; color: Qt.alpha(Look.ink, 0.18) }
+    }
 }

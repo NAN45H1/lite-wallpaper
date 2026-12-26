@@ -3,7 +3,7 @@
     "KPlugin": {
         "Id": "litewidgets.dayclock",
         "Name": "Lite Day Clock",
-        "Description": "The weekday in large letters, with the date and time",
+        "Description": "The day, date and time in large letters",
         "Icon": "clock",
         "Category": "Lite Wallpaper",
         "Version": "0.1"

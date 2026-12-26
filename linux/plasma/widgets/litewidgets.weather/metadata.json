@@ -3,7 +3,7 @@
     "KPlugin": {
         "Id": "litewidgets.weather",
         "Name": "Lite Weather",
-        "Description": "Dot-matrix temperature from Open-Meteo",
+        "Description": "The weather now and the next days, from Open-Meteo",
         "Icon": "weather-few-clouds",
         "Category": "Lite Wallpaper",
         "Version": "0.1"

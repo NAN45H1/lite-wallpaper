@@ -3,7 +3,7 @@
     "KPlugin": {
         "Id": "litewidgets.rings",
         "Name": "Lite System Rings",
-        "Description": "Processor, memory and graphics use",
+        "Description": "Processor, memory, heat, graphics and disk",
         "Icon": "cpu",
         "Category": "Lite Wallpaper",
         "Version": "0.1"

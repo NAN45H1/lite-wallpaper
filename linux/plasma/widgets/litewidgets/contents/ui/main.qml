@@ -5,22 +5,24 @@ import org.kde.plasma.plasmoid
 
 PlasmoidItem {
     id: root
-    readonly property string kind: Plasmoid.pluginName.split(".").pop()
-    readonly property var size: ({ dayclock: [560, 190], calendar: [304, 272], weather: [310, 122], music: [356, 170], lyrics: [460, 190], rings: [356, 142] })[kind] ?? [300, 150]
+    // Each widget: file, width, height. It is drawn at that size, then scaled to what the person dragged it to.
+    readonly property var kind: ({
+        dayclock: ["DayClock.qml", 520, 190], calendar: ["MonthCard.qml", 300, 300], weather: ["Weather.qml", 330, Plasmoid.configuration.forecast ? 210 : 120],
+        music: ["Music.qml", 240, 240], lyrics: ["Lyrics.qml", 460, 200], rings: ["Rings.qml", 24 + 108 * Math.max(1, Plasmoid.configuration.rings.length), 148]
+    })[Plasmoid.pluginName.split(".").pop()]
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
     fullRepresentation: Item {
-        Layout.minimumWidth: root.size[0] * 0.5
-        Layout.minimumHeight: root.size[1] * 0.5
-        Layout.preferredWidth: root.size[0]
-        Layout.preferredHeight: root.size[1]
-        // Drawn at one size, then scaled to what the person dragged it to
+        Layout.minimumWidth: root.kind[1] * 0.5
+        Layout.minimumHeight: root.kind[2] * 0.5
+        Layout.preferredWidth: root.kind[1]
+        Layout.preferredHeight: root.kind[2]
         Loader {
             anchors.centerIn: parent
-            width: root.size[0]
-            height: root.size[1]
+            width: root.kind[1]
+            height: root.kind[2]
             scale: Math.min(parent.width / width, parent.height / height)
-            source: ({ dayclock: "DayClock.qml", calendar: "MonthCard.qml", weather: "Weather.qml", music: "Vinyl.qml", lyrics: "Lyrics.qml", rings: "Rings.qml" })[root.kind] ?? ""
+            source: root.kind[0]
         }
     }
 }

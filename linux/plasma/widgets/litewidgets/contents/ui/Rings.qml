@@ -1,28 +1,31 @@
 import QtQuick
 import QtQuick.Shapes
 import org.kde.ksysguard.sensors as Sensors
+import org.kde.plasma.plasmoid
 
 Card {
     id: card
+    readonly property var all: ({ cpu: ["CPU", "cpu/all/usage", "%"], ram: ["Memory", "memory/physical/usedPercent", "%"], gpu: ["Graphics", "gpu/all/usage", "%"], temp: ["Heat", "cpu/all/averageTemperature", "°"], disk: ["Disk", "disk/all/usedPercent", "%"] })
     Row {
         anchors.centerIn: parent
         Repeater {
-            model: [["CPU", "cpu/all/usage"], ["RAM", "memory/physical/usedPercent"], ["GPU", "gpu/all/usage"]]
+            model: Plasmoid.configuration.rings.filter(k => card.all[k])
             Item {
                 id: ring
-                required property var modelData
+                required property string modelData
+                readonly property var about: card.all[modelData]
                 readonly property real used: Math.max(0, Math.min(100, Number(sensor.value) || 0))
-                width: 112; height: 120
-                Sensors.Sensor { id: sensor; sensorId: ring.modelData[1]; updateRateLimit: 2000 }
+                width: 108; height: 116
+                Sensors.Sensor { id: sensor; sensorId: ring.about[1]; updateRateLimit: 2000 }
                 Shape {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: 4; width: 84; height: 84
+                    width: 88; height: 88
                     preferredRendererType: Shape.CurveRenderer
-                    ShapePath { strokeColor: "#33ffffff"; strokeWidth: 5; fillColor: "transparent"; capStyle: ShapePath.RoundCap; PathAngleArc { centerX: 42; centerY: 42; radiusX: 38; radiusY: 38; startAngle: 135; sweepAngle: 270 } }
-                    ShapePath { strokeColor: card.accent; strokeWidth: 5; fillColor: "transparent"; capStyle: ShapePath.RoundCap; PathAngleArc { centerX: 42; centerY: 42; radiusX: 38; radiusY: 38; startAngle: 135; sweepAngle: 2.7 * ring.used } }
+                    ShapePath { strokeColor: Qt.alpha(Look.ink, 0.2); strokeWidth: 9; fillColor: "transparent"; PathAngleArc { centerX: 44; centerY: 44; radiusX: 39; radiusY: 39; startAngle: 0; sweepAngle: 360 } }
+                    ShapePath { strokeColor: Look.accent; strokeWidth: 9; fillColor: "transparent"; capStyle: ShapePath.RoundCap; PathAngleArc { centerX: 44; centerY: 44; radiusX: 39; radiusY: 39; startAngle: -90; sweepAngle: 3.6 * ring.used } }
                 }
-                Ink { anchors.horizontalCenter: parent.horizontalCenter; y: 35; text: sensor.status === Sensors.Sensor.Ready ? Math.round(ring.used) + "%" : "–"; font { pixelSize: 17; weight: Font.Medium } }
-                Ink { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } text: ring.modelData[0]; font { pixelSize: 11; letterSpacing: 1 } opacity: 0.75 }
+                Ink { anchors.horizontalCenter: parent.horizontalCenter; y: 44 - height / 2; text: sensor.status === Sensors.Sensor.Ready ? Math.round(ring.used) + ring.about[2] : "–"; font { pixelSize: 22; weight: Font.DemiBold } }
+                Ink { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } text: ring.about[0]; font { pixelSize: 14; weight: Font.Medium } opacity: 0.85 }
             }
         }
     }

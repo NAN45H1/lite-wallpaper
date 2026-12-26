@@ -1,5 +1,6 @@
 import QtQuick
 import org.kde.plasma.clock
+import org.kde.plasma.plasmoid
 import "lib.js" as Lib
 
 Card {
@@ -7,27 +8,29 @@ Card {
     property int shift: 0       // Months from this one
     readonly property date today: clock.dateTime
     readonly property date first: new Date(today.getFullYear(), today.getMonth() + shift, 1)
-    readonly property int start: Qt.locale().firstDayOfWeek % 7
+    readonly property int start: Plasmoid.configuration.weekStart >= 0 ? Plasmoid.configuration.weekStart : Qt.locale().firstDayOfWeek % 7
     Clock { id: clock }
-    Tap { x: 14; y: 10; name: "go-previous-symbolic"; text: "Previous month"; onClicked: card.shift-- }
-    Tap { x: parent.width - width - 14; y: 10; name: "go-next-symbolic"; text: "Next month"; onClicked: card.shift++ }
     Ink {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 18
-        text: Qt.locale().toString(card.first, "MMMM yyyy").toUpperCase()
-        font { pixelSize: 14; weight: Font.Medium; letterSpacing: 1 }
+        x: 24; y: 19
+        text: Qt.locale().toString(card.first, card.first.getFullYear() === card.today.getFullYear() ? "MMMM" : "MMMM yyyy")
+        font { pixelSize: 21; weight: Font.DemiBold }
         TapHandler { onTapped: card.shift = 0 }
     }
     Row {
-        x: 19; y: 52
+        anchors { right: parent.right; rightMargin: 14 }
+        y: 14
+        Tap { name: "go-previous-symbolic"; size: 18; text: "Previous month"; onClicked: card.shift-- }
+        Tap { name: "go-next-symbolic"; size: 18; text: "Next month"; onClicked: card.shift++ }
+    }
+    Row {
+        x: 17; y: 60
         Repeater {
             model: 7
-            Ink { required property int index; width: 38; horizontalAlignment: Text.AlignHCenter; opacity: 0.6; font.pixelSize: 11; text: Qt.locale().dayName((card.start + index) % 7, Locale.ShortFormat).charAt(0).toUpperCase() }
+            Ink { required property int index; width: 38; horizontalAlignment: Text.AlignHCenter; opacity: 0.65; font { pixelSize: 13; weight: Font.Medium } text: Qt.locale().dayName((card.start + index) % 7, Locale.ShortFormat).charAt(0).toUpperCase() }
         }
     }
-    Rectangle { x: 16; y: 74; width: parent.width - 32; height: 1; color: "#26ffffff" }
     Grid {
-        x: 19; y: 80
+        x: 17; y: 84
         columns: 7
         Repeater {
             model: Lib.month(card.first.getFullYear(), card.first.getMonth(), card.start)
@@ -35,14 +38,15 @@ Card {
                 required property int index
                 required property int modelData
                 readonly property bool now: card.shift === 0 && modelData === card.today.getDate()
-                width: 38; height: 30
-                Rectangle { anchors.centerIn: parent; width: 27; height: 27; radius: 14; color: card.accent; visible: parent.now }
+                width: 38; height: 33
+                Rectangle { anchors.centerIn: parent; width: 31; height: 31; radius: Math.min(15.5, Look.corners); color: Look.accent; visible: parent.now }
                 Ink {
                     anchors.centerIn: parent
                     visible: parent.modelData > 0
                     text: parent.modelData
-                    color: parent.now ? (card.accent.hslLightness > 0.55 ? "#111" : "white") : "white"
-                    style: parent.now ? Text.Normal : Text.Raised
+                    color: !parent.now ? Look.ink : Look.accent.hslLightness > 0.6 ? "#111111" : "white"
+                    style: parent.now ? Text.Normal : Look.shadow ? Text.Raised : Text.Normal
+                    font { pixelSize: 15; weight: parent.now ? Font.Bold : Font.Medium }
                     opacity: !parent.now && [0, 6].includes((card.start + parent.index) % 7) ? 0.7 : 1
                 }
             }

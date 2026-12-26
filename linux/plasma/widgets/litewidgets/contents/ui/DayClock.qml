@@ -2,29 +2,45 @@ import QtQuick
 import org.kde.plasma.clock
 import org.kde.plasma.plasmoid
 
-Item {
+Card {
+    id: card
+    bare: true
+    readonly property string style: Plasmoid.configuration.clockStyle
+    readonly property string hours: Qt.formatTime(clock.dateTime, Plasmoid.configuration.clock12 ? "h" : "HH")
+    readonly property string time: hours + Qt.formatTime(clock.dateTime, ":mm")
+    function day(f) { return Qt.locale().toString(clock.dateTime, f); }
     Clock { id: clock }
     Column {
+        visible: card.style === "day"
         anchors.centerIn: parent
-        spacing: 12
-        Ink {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.locale().toString(clock.dateTime, "dddd").toUpperCase()
-            color: Plasmoid.configuration.accent
-            font { family: "Georgia"; pixelSize: 62; bold: true; letterSpacing: 9 }
+        spacing: 4
+        Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.day("dddd"); color: Look.accent; font { pixelSize: 88; weight: Font.DemiBold; letterSpacing: -2 } }
+        Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.day("d MMMM") + "  ·  " + card.time; font { pixelSize: 26; weight: Font.Medium } }
+    }
+    Column {
+        visible: card.style === "time"
+        anchors.centerIn: parent
+        spacing: -8
+        Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.day("dddd, d MMMM"); font { pixelSize: 24; weight: Font.Medium } }
+        Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.time; color: Look.accent; font { pixelSize: 128; weight: Font.DemiBold; letterSpacing: -4; features: { "tnum": 1 } } }
+    }
+    Row {
+        visible: card.style === "split"
+        anchors.centerIn: parent
+        spacing: 22
+        Ink { text: card.hours; color: Look.accent; font { pixelSize: 128; weight: Font.DemiBold; letterSpacing: -4 } }
+        Rectangle { width: 3; height: 104; radius: 2; color: Look.ink; opacity: 0.4; anchors.verticalCenter: parent.verticalCenter }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            Ink { text: Qt.formatTime(clock.dateTime, "mm"); font { pixelSize: 72; weight: Font.Light } }
+            Ink { text: card.day("ddd d MMM"); font { pixelSize: 22; weight: Font.Medium } }
         }
-        Ink {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.locale().toString(clock.dateTime, "d MMMM yyyy").toUpperCase()
-            opacity: 0.85
-            font { pixelSize: 17; letterSpacing: 2 }
-        }
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 16
-            Rectangle { width: 56; height: 1; color: "#66ffffff"; anchors.verticalCenter: parent.verticalCenter }
-            Ink { text: Qt.formatTime(clock.dateTime, Plasmoid.configuration.clock12 ? "h:mm AP" : "HH:mm"); font { pixelSize: 24; weight: Font.Medium } }
-            Rectangle { width: 56; height: 1; color: "#66ffffff"; anchors.verticalCenter: parent.verticalCenter }
-        }
+    }
+    Column {
+        visible: card.style === "serif"
+        anchors.centerIn: parent
+        spacing: 10
+        Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.day("dddd").toUpperCase(); color: Look.accent; font { family: "Georgia"; pixelSize: 58; bold: true; letterSpacing: 9 } }
+        Ink { anchors.horizontalCenter: parent.horizontalCenter; text: card.day("d MMMM yyyy") + "   " + card.time; font.pixelSize: 20 }
     }
 }

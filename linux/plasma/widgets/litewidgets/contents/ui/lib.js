@@ -27,6 +27,11 @@ function sky(code) {
 }
 const skyNames = { clear: "Clear", partly: "Partly cloudy", cloudy: "Cloudy", fog: "Fog", rain: "Rain", snow: "Snow", storm: "Storm" };
 
+// The desktop theme's picture for a sky
+function icon(sky, day) {
+    return { clear: day ? "weather-clear" : "weather-clear-night", partly: day ? "weather-few-clouds" : "weather-few-clouds-night", cloudy: "weather-many-clouds", fog: "weather-fog", rain: "weather-showers", snow: "weather-snow", storm: "weather-storm" }[sky];
+}
+
 // Dot pictures: one string per row
 const digits = {
     "0": "01110 10001 10001 10001 10001 10001 01110", "1": "00100 01100 00100 00100 00100 00100 01110",
@@ -52,4 +57,3 @@ function dots(text) {
     for (const c of text) digits[c].split(" ").forEach((r, i) => rows[i] += (rows[i] ? "0" : "") + r);
     return rows;
 }
-function time(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }

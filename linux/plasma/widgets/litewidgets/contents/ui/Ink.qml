@@ -1,11 +1,10 @@
 import QtQuick
 
-// White text with a soft edge, readable on light and dark wallpapers
 Text {
-    color: "white"
-    style: Text.Raised
-    styleColor: "#59000000"
-    font.family: "DM Mono"
-    font.pixelSize: 13
+    color: Look.ink
+    font.family: Look.family
+    font.pixelSize: 14
     textFormat: Text.PlainText
+    style: Look.shadow ? Text.Raised : Text.Normal
+    styleColor: "#66000000"
 }

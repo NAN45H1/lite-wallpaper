@@ -6,10 +6,12 @@ import org.kde.kirigami as Kirigami
 T.AbstractButton {
     id: button
     property string name
-    implicitWidth: 34
-    implicitHeight: 34
+    property color ink: Look.ink
+    property real size: 20
+    implicitWidth: size + 16
+    implicitHeight: size + 16
     Accessible.name: text
     opacity: enabled ? 1 : 0.35
-    background: Rectangle { radius: width / 2; color: "white"; opacity: button.down ? 0.25 : button.hovered || button.visualFocus ? 0.14 : 0 }
-    contentItem: Item { Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: button.name; isMask: true; color: "white" } }
+    background: Rectangle { radius: width / 2; color: button.ink; opacity: button.down ? 0.28 : button.hovered || button.visualFocus ? 0.16 : 0 }
+    contentItem: Item { Kirigami.Icon { anchors.centerIn: parent; width: button.size; height: width; source: button.name; isMask: true; color: button.ink } }
 }

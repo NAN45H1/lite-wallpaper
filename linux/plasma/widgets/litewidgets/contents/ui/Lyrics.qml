@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import org.kde.plasma.plasmoid
 import "lib.js" as Lib
 
@@ -42,31 +43,42 @@ Card {
     Player { id: music; onMoved: card.follow() }
     Connections { target: Plasmoid.configuration; function onLyricsShiftChanged() { card.follow(); } }
 
+    Item {
+        id: fade
+        anchors.fill: parent
+        visible: false
+        layer.enabled: true
+        Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0.04; color: "transparent" } GradientStop { position: 0.32; color: "white" } GradientStop { position: 0.68; color: "white" } GradientStop { position: 0.96; color: "transparent" } } }
+    }
     ListView {
         visible: card.lines.length > 0
-        anchors { fill: parent; margins: 18 }
+        anchors { fill: parent; margins: 14; leftMargin: 24; rightMargin: 24 }
         clip: true
+        layer.enabled: true
+        layer.smooth: true
+        layer.textureSize: Qt.size(width * 2, height * 2)       // Sharp when the widget is made larger
+        layer.effect: MultiEffect { maskEnabled: true; maskSource: fade; maskThresholdMin: 0; maskSpreadAtMin: 1 }
         interactive: false
         model: card.lines
         currentIndex: Math.max(0, card.line)
-        preferredHighlightBegin: height / 2 - 20
-        preferredHighlightEnd: height / 2 + 20
+        preferredHighlightBegin: height / 2 - 26
+        preferredHighlightEnd: height / 2 + 26
         highlightRangeMode: ListView.StrictlyEnforceRange
         highlightMoveDuration: 350
-        spacing: 8
+        spacing: 10
         delegate: Ink {
             required property int index
             required property var modelData
-            readonly property bool sung: index === card.line
+            readonly property int away: Math.abs(index - card.line)
             width: ListView.view.width
-            horizontalAlignment: Text.AlignHCenter
+            horizontalAlignment: Plasmoid.configuration.lyricsCentred ? Text.AlignHCenter : Text.AlignLeft
             wrapMode: Text.Wrap
             text: modelData.words || "♪"
-            color: sung ? card.accent : "white"
-            opacity: sung ? 1 : Math.abs(index - card.line) === 1 ? 0.5 : 0.2
-            font { family: Qt.application.font.family; pixelSize: 19; weight: Font.DemiBold }
+            color: away ? Look.ink : Look.accent
+            opacity: away === 0 ? 1 : away === 1 ? 0.55 : 0.2
+            font { pixelSize: Plasmoid.configuration.lyricsSize; weight: Font.DemiBold }
             Behavior on opacity { NumberAnimation { duration: 250 } }
         }
     }
-    Ink { visible: card.lines.length === 0; anchors.centerIn: parent; text: card.note; opacity: 0.8 }
+    Ink { visible: card.lines.length === 0; anchors.centerIn: parent; text: card.note; opacity: 0.85; font { pixelSize: 17; weight: Font.Medium } }
 }
