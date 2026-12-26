@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "litewidgets.lyrics",
+        "Name": "Lite Lyrics",
+        "Description": "The words of the playing song, from LRCLIB",
+        "Icon": "view-media-lyrics",
+        "Category": "Lite Wallpaper",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-RootPath": "litewidgets"
+}

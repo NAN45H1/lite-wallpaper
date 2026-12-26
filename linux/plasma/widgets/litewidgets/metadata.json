@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "litewidgets",
+        "Name": "Lite Widgets",
+        "Description": "Shared code of the Lite widgets",
+        "Icon": "preferences-desktop-plasma",
+        "Category": "Lite Wallpaper",
+        "Version": "0.1",
+        "Hidden": true
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
