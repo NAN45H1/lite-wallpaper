@@ -23,12 +23,12 @@ Card {
 
     // Title, artist and cover come one after another; they change together, in a short fade
     property var shown: ({ track: "", artist: "", art: "" })
-    readonly property string song: [music.track, music.artist, music.player?.artUrl ?? ""].join("\n")
+    readonly property string song: [music.track, music.artist, music.art].join("\n")
     onSongChanged: { if (!music.track) away.restart(); change.restart(); }
     SequentialAnimation {
         id: change
         NumberAnimation { target: all; property: "opacity"; to: 0; duration: 100 }
-        ScriptAction { script: card.shown = { track: music.track, artist: music.artist, art: String(music.player?.artUrl ?? "") } }
+        ScriptAction { script: card.shown = { track: music.track, artist: music.artist, art: music.art } }
         NumberAnimation { target: all; property: "opacity"; to: 1; duration: 100 }
     }
     Item {

@@ -1,6 +1,6 @@
 // node test.cjs
 const fs = require("fs"), a = require("assert");
-const L = new Function(fs.readFileSync(__dirname + "/litewidgets/contents/ui/lib.js", "utf8").replace(/^\.pragma.*/, "") + ";return { lyrics, lineAt, closest, month, sky, skies, skyNames, dots, icon, shade, date, until, streak, week, key, mmss, quote, quotes, load, spoken, gone, sun, moon, moonName, town, bits, bytes, lasting, chip, drives, jobs, busiest, screen }")();
+const L = new Function(fs.readFileSync(__dirname + "/litewidgets/contents/ui/lib.js", "utf8").replace(/^\.pragma.*/, "") + ";return { lyrics, lineAt, closest, month, sky, skies, skyNames, dots, icon, shade, date, until, streak, week, key, mmss, quote, quotes, load, spoken, gone, sun, moon, moonName, town, bits, bytes, lasting, chip, drives, jobs, busiest, screen, song }")();
 const l = L.lyrics("[ar:x]\n[00:10.50]two\n[00:01.00][01:00]one\n[00:20.00]\nno time");
 a.deepEqual(l, [{ at: 1000, words: "one" }, { at: 10500, words: "two" }, { at: 20000, words: "" }, { at: 60000, words: "one" }]);
 a.deepEqual([0, 1000, 10499, 10500, 99999].map(t => L.lineAt(l, t)), [-1, 0, 0, 1, 3]); a.equal(L.lineAt([], 5), -1); a.deepEqual(L.lyrics(null), []);
@@ -32,4 +32,5 @@ const job = (id, name, work, start) => `${id} (${name}) S 1 1 1 0 -1 0 0 0 0 0 $
 a.deepEqual(L.busiest(one, two, 5), [{ name: "web", part: 10.5 }, { name: "a (b) c", part: 10 }]);
 a.equal(L.screen('{"outputs":[{"name":"X","currentModeId":"2","modes":[{"id":"2","size":{"width":1920,"height":1080},"refreshRate":59.96}]}]}', "X"), "1920 × 1080, 60 Hz"); a.equal(L.screen("", "X"), "");
 a.equal(L.chip("Intel Corporation TigerLake-LP GT2 [Iris Xe Graphics] (rev 01)"), "Iris Xe Graphics"); a.equal(L.chip("11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz"), "Intel Core i5-1135G7");
+a.deepEqual(L.song('{"type":"a{sv}","data":{"xesam:title":{"type":"s","data":"T"},"xesam:artist":{"type":"as","data":["A","B"]},"mpris:length":{"type":"t","data":5}}}'), { track: "T", artist: "A, B", art: "", length: 5 }); a.equal(L.song("").track, "");
 console.log("ok");

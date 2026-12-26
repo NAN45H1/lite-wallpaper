@@ -156,3 +156,8 @@ function screen(text, name) {
     const o = (load(text, {}).outputs ?? []).find(o => o.name === name), m = o?.modes?.find(m => m.id === o.currentModeId);
     return m ? m.size.width + " × " + m.size.height + ", " + Math.round(m.refreshRate) + " Hz" : "";
 }
+// The song from what busctl says about a player's Metadata
+function song(text) {
+    const m = load(text, {}).data ?? {}, v = k => m[k]?.data;
+    return { track: String(v("xesam:title") ?? ""), artist: [].concat(v("xesam:artist") ?? []).join(", "), art: String(v("mpris:artUrl") ?? ""), length: Number(v("mpris:length")) || 0 };
+}
