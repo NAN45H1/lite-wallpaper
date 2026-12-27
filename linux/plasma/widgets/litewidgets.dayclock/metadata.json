@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "litewidgets.dayclock",
+        "Name": "Lite Day Clock",
+        "Description": "The day, date and time in large letters",
+        "Icon": "clock",
+        "Category": "Lite Wallpaper",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-RootPath": "litewidgets"
+}

@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "litewidgets.sun",
+        "Name": "Lite Sun and Moon",
+        "Description": "Sunrise, sunset and the moon",
+        "Icon": "weather-clear-night",
+        "Category": "Lite Wallpaper",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-RootPath": "litewidgets"
+}

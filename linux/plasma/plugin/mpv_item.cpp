@@ -2,6 +2,7 @@
 
 #include <QByteArray>
 #include <QDateTime>
+#include <QGuiApplication>
 #include <QMetaObject>
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
@@ -159,8 +160,14 @@ private:
         mpv_render_param params[] = {
             {MPV_RENDER_PARAM_API_TYPE, const_cast<char *>(MPV_RENDER_API_TYPE_OPENGL)},
             {MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, &glInit},
+            {MPV_RENDER_PARAM_INVALID, nullptr},
             {MPV_RENDER_PARAM_INVALID, nullptr}
         };
+
+        // Without the display mpv copies every decoded frame from the graphics card and back
+        if (auto *wayland = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>()) {
+            params[2] = {MPV_RENDER_PARAM_WL_DISPLAY, wayland->display()};
+        }
 
         const int rc = mpv_render_context_create(&m_renderCtx, m_owner->handle, params);
         if (rc < 0) {

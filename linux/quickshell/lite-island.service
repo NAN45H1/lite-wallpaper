@@ -1,0 +1,17 @@
+[Unit]
+Description=Dynamic Island for the desktop
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=120
+StartLimitBurst=6
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/qs -n -c lite-island
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=5s
+Slice=session.slice
+
+[Install]
+WantedBy=graphical-session.target
